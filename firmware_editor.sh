@@ -1,0 +1,388 @@
+#!/data/data/com.termux/files/usr/bin/bash
+GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
+BASE_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m"
+CONFIG_FILE="$BASE_DIR/config.h"; MAKEFILE="$BASE_DIR/Makefile"; CONFIG_328="$BASE_DIR/config_328.h"
+TMP_FILE="$HOME/esr_project/temp_config.h"
+
+prepare_file() { cp "$CONFIG_FILE" "$TMP_FILE" 2>/dev/null; sed -i "s/\r$//" "$TMP_FILE" 2>/dev/null; }
+save_file() { cp "$TMP_FILE" "$CONFIG_FILE" 2>/dev/null; }
+get_lang() {
+    prepare_file
+    if grep -q "^#define[[:space:]]*UI_RUSSIAN_2" "$TMP_FILE"; then echo "Русский 2"
+    elif grep -q "^#define[[:space:]]*UI_RUSSIAN" "$TMP_FILE"; then echo "Русский 1"
+    elif grep -q "^#define[[:space:]]*UI_ENGLISH" "$TMP_FILE"; then echo "Английский"
+    elif grep -q "^#define[[:space:]]*UI_GERMAN" "$TMP_FILE"; then echo "Немецкий"
+    elif grep -q "^#define[[:space:]]*UI_FRENCH" "$TMP_FILE"; then echo "Французский"
+    elif grep -q "^#define[[:space:]]*UI_SPANISH" "$TMP_FILE"; then echo "Испанский"
+    elif grep -q "^#define[[:space:]]*UI_ITALIAN" "$TMP_FILE"; then echo "Итальянский"
+    else echo "Неизвестно"; fi
+}
+get_freq() { grep "^FREQ" "$MAKEFILE" | sed "s/FREQ[[:space:]]*=[[:space:]]*//" | head -n 1; }
+get_display() {
+    # Проверяем только активные (не внутри #if 0) блоки
+    local active=""
+    local in_if0=0
+    while IFS= read -r line; do
+        if [[ "$line" =~ ^[[:space:]]*#if[[:space:]]+0 ]]; then in_if0=1; continue; fi
+        if [[ "$line" =~ ^[[:space:]]*#endif ]]; then in_if0=0; continue; fi
+        if [[ $in_if0 -eq 0 ]] && [[ "$line" =~ ^#define[[:space:]]+(LCD_[A-Z0-9]+) ]]; then
+            active="${BASH_REMATCH[1]}"
+            break
+        fi
+    done < "$CONFIG_328"
+    case "$active" in
+        LCD_ST7565R) echo "ST7565R (LCD 128x64)" ;;
+        LCD_ST7735) echo "ST7735 (1.8\" TFT)" ;;
+        LCD_HD44780) echo "HD44780 (16x2)" ;;
+        LCD_ILI9341) echo "ILI9341 (2.4\")" ;;
+        LCD_ILI9163) echo "ILI9163 (1.8\")" ;;
+        LCD_ILI9481) echo "ILI9481 (3.5\")" ;;
+        LCD_ILI9486) echo "ILI9486 (3.5\")" ;;
+        LCD_ILI9488) echo "ILI9488 (3.5\")" ;;
+        LCD_SSD1306) echo "SSD1306 (OLED)" ;;
+        LCD_SH1106) echo "SH1106 (OLED)" ;;
+        LCD_PCD8544) echo "PCD8544 (Nokia)" ;;
+        LCD_PCF8814) echo "PCF8814 (96x65)" ;;
+        LCD_ST7920) echo "ST7920 (128x64)" ;;
+        LCD_STE2007) echo "STE2007 (96x68)" ;;
+        LCD_ST7036) echo "ST7036 (16x3)" ;;
+        LCD_VT100) echo "VT100 (serial)" ;;
+        *) echo "Не найден" ;;
+    esac
+}
+get_status() {
+    prepare_file
+    local define_name="$1"
+    if grep -q "^#define[[:space:]]*$define_name" "$TMP_FILE"; then echo -e "${GREEN}[ВКЛ]${NC}"
+    elif grep -q "^//#define[[:space:]]*$define_name" "$TMP_FILE"; then echo -e "${RED}[ВЫКЛ]${NC}"
+    else echo -e "${YELLOW}[НЕТ]${NC}"; fi
+}
+toggle_define() {
+    local define_name="$1"; local description="$2"; prepare_file
+    if grep -q "^#define[[:space:]]*$define_name" "$TMP_FILE"; then
+        sed -i "s/^#define[[:space:]]*$define_name/\/\/#define $define_name/" "$TMP_FILE"
+        save_file; echo -e "${RED}✔ $description: ВЫКЛЮЧЕНО${NC}"
+    elif grep -q "^//#define[[:space:]]*$define_name" "$TMP_FILE"; then
+        sed -i "s/^\/\/#define[[:space:]]*$define_name/#define $define_name/" "$TMP_FILE"
+        save_file; echo -e "${GREEN}✔ $description: ВКЛЮЧЕНО${NC}"
+    else echo -e "${RED}✘ $description: строка не найдена${NC}"; fi
+}
+
+# Обновлённая функция смены языка (с поддержкой Русский 1 и Русский 2)
+set_language() {
+    local lang="$1"; local description="$2"; prepare_file
+    for l in UI_ENGLISH UI_BRAZILIAN UI_CZECH UI_CZECH_2 UI_DANISH UI_FRENCH UI_GERMAN UI_ITALIAN UI_POLISH UI_POLISH_2 UI_ROMANIAN UI_RUSSIAN UI_RUSSIAN_2 UI_SPANISH; do
+        sed -i "s/^#define[[:space:]]*$l/\/\/#define $l/" "$TMP_FILE"
+    done
+    if grep -q "^//#define[[:space:]]*$lang" "$TMP_FILE"; then
+        sed -i "s/^\/\/#define[[:space:]]*$lang/#define $lang/" "$TMP_FILE"
+        save_file; echo -e "${GREEN}✔ Язык: $description${NC}"
+    else echo -e "${RED}✘ Язык $lang не найден${NC}"; fi
+}
+
+# Смена MCU (меняет MCU= и PARTNO= в Makefile)
+set_mcu() {
+    local mcu="$1"; local partno="$2"; local desc="$3"
+    sed -i "s/^MCU[[:space:]]*=.*/MCU = $mcu/" "$MAKEFILE"
+    sed -i "s/^PARTNO[[:space:]]*=.*/PARTNO = $partno/" "$MAKEFILE"
+    echo -e "${GREEN}✔ MCU: $desc ($mcu / $partno)${NC}"
+}
+
+get_mcu() {
+    grep "^MCU[[:space:]]*=" "$MAKEFILE" | head -n 1 | sed 's/.*=[[:space:]]*//' | tr -d '
+'
+}
+
+set_display() {
+    local new_lcd="$1"; local desc="$2"
+    local tmp="$HOME/esr_project/tmp_config_328.h"
+    cp "$CONFIG_328" "$tmp"
+    sed -i "s/\r$//" "$tmp"
+
+    python3 - "$tmp" "$new_lcd" << 'PYEOF2'
+import sys, re
+path = sys.argv[1]
+target = sys.argv[2]
+with open(path, 'r') as f:
+    lines = f.readlines()
+
+out = []
+in_block = False
+block_lines = []
+
+for line in lines:
+    stripped = line.strip()
+    if re.match(r'^(//)?#if 0\b', stripped):
+        in_block = True
+        block_lines = [line]
+        continue
+    if in_block and re.match(r'^(//)?#endif\b', stripped):
+        block_lines.append(line)
+        block_text = ''.join(block_lines)
+        has_target = ('#define ' + target) in block_text
+        has_any_lcd = bool(re.search(r'#define\s+LCD_[A-Z0-9]+', block_text))
+        if has_target:
+            new_block = []
+            for bl in block_lines:
+                bl2 = bl
+                if re.match(r'^//#if 0', bl2.strip()):
+                    bl2 = bl2.replace('//#if 0', '#if 0', 1)
+                if re.match(r'^//#endif', bl2.strip()):
+                    bl2 = bl2.replace('//#endif', '#endif', 1)
+                new_block.append(bl2)
+            out.extend(new_block)
+        elif has_any_lcd:
+            new_block = []
+            for bl in block_lines:
+                bl2 = bl
+                if re.match(r'^#if 0', bl2.strip()):
+                    bl2 = bl2.replace('#if 0', '//#if 0', 1)
+                if re.match(r'^#endif', bl2.strip()):
+                    bl2 = bl2.replace('#endif', '//#endif', 1)
+                new_block.append(bl2)
+            out.extend(new_block)
+        else:
+            out.extend(block_lines)
+        in_block = False
+        block_lines = []
+        continue
+    if in_block:
+        block_lines.append(line)
+    else:
+        out.append(line)
+
+with open(path, 'w') as f:
+    f.writelines(out)
+print("Блоки обработаны")
+PYEOF2
+
+    cp "$tmp" "$CONFIG_328"
+    echo -e "${GREEN}✔ Дисплей: $desc${NC}"
+}
+
+# Массовое управление опциями
+mass_toggle() {
+    local mode="$1"
+    local tmp="$HOME/esr_project/tmp_config.h"
+    cp "$CONFIG_FILE" "$tmp"
+    sed -i "s/\r$//" "$tmp"
+
+    # Список опций, которые можно массово менять
+    local opts_on=""
+    local opts_off=""
+    case "$mode" in
+        minimal)
+            opts_off="SW_ESR_TOOL SW_UJT SW_SCHOTTKY_BJT SW_C_BE SW_CAP_LEAKAGE SW_PHOTODIODE SW_DIODE_LED SW_R_E24_5_T UI_AUTOHOLD_FOUND BAT_DIVIDER SAVE_POWER SW_SYMBOLS SW_SELFTEST"
+            opts_on="SW_ESR"
+            ;;
+        medium)
+            opts_on="SW_ESR SW_ESR_TOOL SW_SELFTEST SW_CAP_LEAKAGE SW_PHOTODIODE SW_DIODE_LED SW_SYMBOLS UI_AUTOHOLD_FOUND BAT_DIVIDER SAVE_POWER"
+            opts_off="SW_UJT SW_SCHOTTKY_BJT SW_C_BE SW_R_E24_5_T"
+            ;;
+        maximum)
+            opts_on="SW_ESR SW_ESR_TOOL SW_SELFTEST SW_UJT SW_SCHOTTKY_BJT SW_C_BE SW_CAP_LEAKAGE SW_PHOTODIODE SW_DIODE_LED SW_R_E24_5_T SW_SYMBOLS UI_AUTOHOLD_FOUND BAT_DIVIDER SAVE_POWER"
+            opts_off=""
+            ;;
+        disable_all)
+            opts_off="SW_ESR_TOOL SW_UJT SW_SCHOTTKY_BJT SW_C_BE SW_CAP_LEAKAGE SW_PHOTODIODE SW_DIODE_LED SW_R_E24_5_T UI_AUTOHOLD_FOUND SAVE_POWER"
+            opts_on="SW_ESR SW_SELFTEST SW_SYMBOLS BAT_DIVIDER"
+            ;;
+    esac
+
+    for opt in $opts_on; do
+        if grep -q "^//#define[[:space:]]*$opt" "$tmp"; then
+            sed -i "s|^//#define[[:space:]]*$opt|#define $opt|" "$tmp"
+        fi
+    done
+    for opt in $opts_off; do
+        if grep -q "^#define[[:space:]]*$opt" "$tmp"; then
+            sed -i "s|^#define[[:space:]]*$opt|//#define $opt|" "$tmp"
+        fi
+    done
+
+    cp "$tmp" "$CONFIG_FILE"
+    echo -e "${GREEN}✔ Профиль применён: $mode${NC}"
+    echo "  Включено: $opts_on"
+    echo "  Выключено: $opts_off"
+    echo ""
+    echo -e "${YELLOW}Не забудь пересобрать прошивку (menu.sh → 1)!${NC}"
+}
+
+
+
+
+
+build_firmware() {
+    echo -e "${YELLOW}Сборка...${NC}"
+    proot-distro login debian -- bash -c "cd '$BASE_DIR' && make 2>&1 | tail -n 30"
+    if [ $? -eq 0 ]; then
+        ~/esr_project/size_check.sh
+        local smart=$(~/esr_project/generate_name.sh)
+        cp "$BASE_DIR/ComponentTester.hex" "/storage/emulated/0/Download/${smart}.hex" 2>/dev/null
+        cp "$BASE_DIR/ComponentTester.eep" "/storage/emulated/0/Download/${smart}.eep" 2>/dev/null
+        echo -e "${GREEN}✔ Готово: ${smart}.hex${NC}"
+    else
+        echo -e "${RED}✘ Ошибка сборки${NC}"
+    fi
+    read -p "Enter..."
+}
+
+source ~/esr_project/help_main.sh
+
+while true; do
+    clear
+    ~/esr_project/size_check.sh 2>/dev/null | tail -n 8
+    echo -e "${YELLOW}=========================================${NC}"
+    echo -e "${YELLOW}   РЕДАКТОР ПРОШИВКИ ESR-ТЕСТЕРА        ${NC}"
+    echo -e "${YELLOW}=========================================${NC}"
+    echo -e "  Язык:    ${CYAN}$(get_lang)${NC}"
+    echo -e "  Частота: ${CYAN}$(get_freq) МГц${NC}"
+    echo -e "  Дисплей: ${CYAN}$(get_display)${NC}"
+    echo "========================================="
+    echo "1) Язык интерфейса"
+    echo "2) Частота кварца (Makefile)"
+    echo "3) Микроконтроллер (MCU): $(get_mcu)"
+    echo "4) Дисплей: $(get_display)"
+    echo "5) ESR-измерения (SW_ESR) $(get_status SW_ESR)"
+    echo "6) Старая ESR-методика (SW_OLD_ESR) $(get_status SW_OLD_ESR)"
+    echo "7) Проверка стабилитронов (HW_ZENER) $(get_status HW_ZENER)"
+    echo "8) Калибровка (SW_SELFTEST) $(get_status SW_SELFTEST)"
+    echo "9) Генератор ШИМ (SW_PWM_SIMPLE) $(get_status SW_PWM_SIMPLE)"
+    echo "10) Измерение индуктивности (SW_INDUCTOR) $(get_status SW_INDUCTOR)"
+    echo "11) IR-приёмник (SW_IR_RECEIVER) $(get_status SW_IR_RECEIVER)"
+    echo "12) Buzzer (HW_BUZZER) $(get_status HW_BUZZER)"
+    echo "13) Логический пробник (HW_LOGIC_PROBE) $(get_status HW_LOGIC_PROBE)"
+    echo "14) Проверка батареи (BAT_DIVIDER) $(get_status BAT_DIVIDER)"
+    echo "15) Цветной дисплей (UI_PROBE_COLORS) $(get_status UI_PROBE_COLORS)"
+    echo "16) Символы на дисплее (SW_SYMBOLS) $(get_status SW_SYMBOLS)"
+    echo "17) Настройка энкодера (пины + вкл/выкл)"
+    echo "18) Частотомер (HW_FREQ_COUNTER_EXT) $(get_status HW_FREQ_COUNTER_EXT)"
+    echo "19) Оптопары (SW_OPTO_COUPLER) $(get_status SW_OPTO_COUPLER)"
+    echo "20) UJT (SW_UJT) $(get_status SW_UJT)"
+    echo "21) Диод Шоттки (SW_SCHOTTKY_BJT) $(get_status SW_SCHOTTKY_BJT)"
+    echo "22) Ёмкость База-Эмиттер (SW_C_BE) $(get_status SW_C_BE)"
+    echo "23) Аппаратные опции..."
+    echo "24) Настройки интерфейса..."
+    echo "25) Дополнительные функции..."
+    echo "26) Массовое управление опциями (профили)"
+    echo "27) Настройка точности измерений"
+    echo "28) Собрать прошивку"
+    echo "0) Назад"
+    echo -n "Выберите действие (или номер с ? для справки): "
+    read choice
+    if [[ "$choice" =~ ^([0-9]+)\?$ ]]; then show_help "${BASH_REMATCH[1]}"; continue; fi
+    case $choice in
+        1)
+            clear
+            echo "Выберите язык:"
+            echo "1) Английский"
+            echo "2) Русский 1 (стандартный шрифт)"
+            echo "3) Русский 2 (альтернативный шрифт)"
+            echo "4) Немецкий"
+            echo "5) Французский"
+            echo "6) Испанский"
+            echo "7) Итальянский"
+            echo "0) Назад"
+            read -p "Ваш выбор: " lang
+            case $lang in
+                1) set_language "UI_ENGLISH" "Английский" ;;
+                2) set_language "UI_RUSSIAN" "Русский 1" ;;
+                3) set_language "UI_RUSSIAN_2" "Русский 2" ;;
+                4) set_language "UI_GERMAN" "Немецкий" ;;
+                5) set_language "UI_FRENCH" "Французский" ;;
+                6) set_language "UI_SPANISH" "Испанский" ;;
+                7) set_language "UI_ITALIAN" "Итальянский" ;;
+                0) ;;
+            esac; sleep 1 ;;
+        4)
+            clear
+            echo "Выберите дисплей:"
+            echo "1) ST7565R (LCD 128x64) — DUOWEISI 12864B5, стандартный T4"
+            echo "2) ST7735 (1.8\" TFT) — цветной"
+            echo "3) HD44780 (16x2) — текстовый"
+            echo "4) SSD1306 (OLED 128x64)"
+            echo "5) SH1106 (OLED 128x64)"
+            echo "6) ILI9341 (2.4\" TFT)"
+            echo "7) ILI9163 (1.8\" TFT)"
+            echo "8) PCD8544 (Nokia 5110)"
+            echo "9) ST7920 (128x64)"
+            echo "0) Назад"
+            read -p "Ваш выбор: " d
+            case $d in
+                1) set_display "LCD_ST7565R" "ST7565R (LCD 128x64)" ;;
+                2) set_display "LCD_ST7735" "ST7735 (1.8\" TFT)" ;;
+                3) set_display "LCD_HD44780" "HD44780 (16x2)" ;;
+                4) set_display "LCD_SSD1306" "SSD1306 (OLED)" ;;
+                5) set_display "LCD_SH1106" "SH1106 (OLED)" ;;
+                6) set_display "LCD_ILI9341" "ILI9341 (2.4\")" ;;
+                7) set_display "LCD_ILI9163" "ILI9163 (1.8\")" ;;
+                8) set_display "LCD_PCD8544" "PCD8544 (Nokia)" ;;
+                9) set_display "LCD_ST7920" "ST7920 (128x64)" ;;
+                0) ;;
+            esac; sleep 1 ;;
+        2) clear; echo -n "Частота (8/16/20): "; read freq; if [[ "$freq" =~ ^(8|16|20)$ ]]; then sed -i "s/^FREQ[[:space:]]*=[[:space:]]*[0-9]*/FREQ = $freq/" "$MAKEFILE"; echo -e "${GREEN}✔ Частота: $freq МГц${NC}"; else echo -e "${RED}Неверно.${NC}"; fi; sleep 1 ;;
+        3)
+            clear
+            echo "Выберите MCU:"
+            echo "1) ATmega328/328P  (atmega328 / m328p)  — 32KB Flash, 2KB RAM, 1KB EEPROM"
+            echo "2) ATmega324P      (atmega324p / m324p) — 32KB Flash, 2KB RAM, 1KB EEPROM"
+            echo "3) ATmega644/644P  (atmega644 / m644p)  — 64KB Flash, 4KB RAM, 2KB EEPROM"
+            echo "4) ATmega1284/1284P (atmega1284 / m1284p) — 128KB Flash, 16KB RAM, 4KB EEPROM"
+            echo "5) ATmega640       (atmega640 / m640)   — 64KB Flash, 8KB RAM, 4KB EEPROM"
+            echo "6) ATmega1280      (atmega1280 / m1280) — 128KB Flash, 8KB RAM, 4KB EEPROM"
+            echo "7) ATmega2560      (atmega2560 / m2560) — 256KB Flash, 8KB RAM, 4KB EEPROM"
+            echo "0) Назад"
+            read -p "Ваш выбор: " mcu
+            case $mcu in
+                1) set_mcu "atmega328" "m328p" "ATmega328/328P" ;;
+                2) set_mcu "atmega324p" "m324p" "ATmega324P" ;;
+                3) set_mcu "atmega644" "m644p" "ATmega644/644P" ;;
+                4) set_mcu "atmega1284" "m1284p" "ATmega1284/1284P" ;;
+                5) set_mcu "atmega640" "m640" "ATmega640" ;;
+                6) set_mcu "atmega1280" "m1280" "ATmega1280" ;;
+                7) set_mcu "atmega2560" "m2560" "ATmega2560" ;;
+                0) ;;
+            esac; sleep 1 ;;
+        5) toggle_define "SW_ESR" "ESR"; sleep 1 ;;
+        6) toggle_define "SW_OLD_ESR" "Старая ESR"; sleep 1 ;;
+        7) toggle_define "HW_ZENER" "Стабилитроны"; sleep 1 ;;
+        8) toggle_define "SW_SELFTEST" "Калибровка"; sleep 1 ;;
+        9) toggle_define "SW_PWM_SIMPLE" "ШИМ"; sleep 1 ;;
+        10) toggle_define "SW_INDUCTOR" "Индуктивность"; sleep 1 ;;
+        11) toggle_define "SW_IR_RECEIVER" "IR-приёмник"; sleep 1 ;;
+        12) toggle_define "HW_BUZZER" "Buzzer"; sleep 1 ;;
+        13) toggle_define "HW_LOGIC_PROBE" "Логич. пробник"; sleep 1 ;;
+        14) toggle_define "BAT_DIVIDER" "Батарея"; sleep 1 ;;
+        15) toggle_define "UI_PROBE_COLORS" "Цветной дисплей"; sleep 1 ;;
+        16) toggle_define "SW_SYMBOLS" "Символы"; sleep 1 ;;
+        17) ~/esr_project/encoder_pins.sh ;;
+        18) toggle_define "HW_FREQ_COUNTER_EXT" "Частотомер"; sleep 1 ;;
+        19) toggle_define "SW_OPTO_COUPLER" "Оптопары"; sleep 1 ;;
+        20) toggle_define "SW_UJT" "UJT"; sleep 1 ;;
+        21) toggle_define "SW_SCHOTTKY_BJT" "Диод Шоттки"; sleep 1 ;;
+        22) toggle_define "SW_C_BE" "Ёмкость Б-Э"; sleep 1 ;;
+        23) ~/esr_project/hardware_options.sh ;;
+        26) ~/esr_project/interface_options.sh ;;
+        25) ~/esr_project/firmware_editor_extra.sh ;;
+        27) ~/esr_project/precision_editor.sh ;;
+        28) build_firmware ;;
+        26)
+            clear
+            echo "Массовое управление опциями:"
+            echo "1) Профиль «Минимальная» (только базовые измерения, максимум свободного места)"
+            echo "2) Профиль «Средняя» (ESR + калибровка + батарея)"
+            echo "3) Профиль «Максимальная» (всё, что влезет)"
+            echo "4) Отключить все второстепенные (оставить базовые + ESR)"
+            echo "0) Назад"
+            read -p "Ваш выбор: " m
+            case $m in
+                1) mass_toggle "minimal"; sleep 3 ;;
+                2) mass_toggle "medium"; sleep 3 ;;
+                3) mass_toggle "maximum"; sleep 3 ;;
+                4) mass_toggle "disable_all"; sleep 3 ;;
+                0) ;;
+            esac ;;
+        0) break ;;
+        *) sleep 1 ;;
+    esac
+done

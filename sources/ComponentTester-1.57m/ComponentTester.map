@@ -1,0 +1,1536 @@
+Archive member included to satisfy reference by file (symbol)
+
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_mulsi3.o)
+                              inductor.o (__mulsi3)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodqi4.o)
+                              user.o (__udivmodqi4)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodqi4.o)
+                              display.o (__divmodqi4)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodhi4.o)
+                              main.o (__udivmodhi4)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodhi4.o)
+                              main.o (__divmodhi4)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodsi4.o)
+                              main.o (__udivmodsi4)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodsi4.o)
+                              adjust.o (__divmodsi4)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_negsi2.o)
+                              /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodsi4.o) (__negsi2)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+                              /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o (exit)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_tablejump2.o)
+                              main.o (__tablejump2__)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_copy_data.o)
+                              probes.o (__do_copy_data)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_clear_bss.o)
+                              main.o (__do_clear_bss)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_umulhisi3.o)
+                              main.o (__umulhisi3)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_usmulhisi3.o)
+                              cap.o (__usmulhisi3)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_muluhisi3.o)
+                              user.o (__muluhisi3)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_prologue.o)
+                              main.o (__prologue_saves__)
+/usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_epilogue.o)
+                              main.o (__epilogue_restores__)
+/usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libc.a(utoa_ncheck.o)
+                              display.o (__utoa_ncheck)
+/usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libc.a(strrev.o)
+                              /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libc.a(utoa_ncheck.o) (strrev)
+/usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_block.o)
+                              adjust.o (eeprom_read_block)
+/usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_byte.o)
+                              probes.o (eeprom_read_byte)
+/usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_word.o)
+                              user.o (eeprom_read_word)
+/usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eewr_block.o)
+                              adjust.o (eeprom_write_block)
+/usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eewr_byte.o)
+                              /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eewr_block.o) (eeprom_write_r18)
+
+There are no discarded input sections
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+text             0x00000000         0x00008000         xr
+data             0x00800100         0x00000800         rw!x
+eeprom           0x00810000         0x00000400         rw!x
+fuse             0x00820000         0x00000003         rw!x
+lock             0x00830000         0x00000400         rw!x
+signature        0x00840000         0x00000400         rw!x
+user_signatures  0x00850000         0x00000400         rw!x
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+Address of section .data set to 0x800100
+LOAD /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+LOAD main.o
+LOAD user.o
+LOAD pause.o
+LOAD adjust.o
+LOAD ADC.o
+LOAD probes.o
+LOAD display.o
+LOAD resistor.o
+LOAD cap.o
+LOAD semi.o
+LOAD inductor.o
+LOAD tools_misc.o
+LOAD tools_signal.o
+LOAD tools_counter.o
+LOAD tools_LC_Meter.o
+LOAD SPI.o
+LOAD I2C.o
+LOAD serial.o
+LOAD commands.o
+LOAD OneWire.o
+LOAD IR_RX.o
+LOAD IR_TX.o
+LOAD DHTxx.o
+LOAD ADS7843.o
+LOAD MAX6675.o
+LOAD MAX31855.o
+LOAD BH1750.o
+LOAD INA226.o
+LOAD HD44780.o
+LOAD ILI9163.o
+LOAD ILI9341.o
+LOAD ILI9481.o
+LOAD ILI9486.o
+LOAD ILI9488.o
+LOAD PCD8544.o
+LOAD PCF8814.o
+LOAD SH1106.o
+LOAD SSD1306.o
+LOAD ST7036.o
+LOAD ST7565R.o
+LOAD ST7735.o
+LOAD Semi_ST7735.o
+LOAD ST7920.o
+LOAD STE2007.o
+LOAD VT100.o
+LOAD RD_Display.o
+LOAD wait.o
+START GROUP
+LOAD /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a
+LOAD /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libm.a
+LOAD /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libc.a
+LOAD /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a
+END GROUP
+                [0x00000000]                      __TEXT_REGION_ORIGIN__ = DEFINED (__TEXT_REGION_ORIGIN__)?__TEXT_REGION_ORIGIN__:0x0
+                [0x00008000]                      __TEXT_REGION_LENGTH__ = DEFINED (__TEXT_REGION_LENGTH__)?__TEXT_REGION_LENGTH__:0x20000
+                [0x00800100]                      __DATA_REGION_ORIGIN__ = DEFINED (__DATA_REGION_ORIGIN__)?__DATA_REGION_ORIGIN__:0x800060
+                [0x00000800]                      __DATA_REGION_LENGTH__ = DEFINED (__DATA_REGION_LENGTH__)?__DATA_REGION_LENGTH__:0xffa0
+                [0x00000400]                      __EEPROM_REGION_LENGTH__ = DEFINED (__EEPROM_REGION_LENGTH__)?__EEPROM_REGION_LENGTH__:0x10000
+                [0x00000003]                      __FUSE_REGION_LENGTH__ = DEFINED (__FUSE_REGION_LENGTH__)?__FUSE_REGION_LENGTH__:0x400
+                0x00000400                        __LOCK_REGION_LENGTH__ = DEFINED (__LOCK_REGION_LENGTH__)?__LOCK_REGION_LENGTH__:0x400
+                0x00000400                        __SIGNATURE_REGION_LENGTH__ = DEFINED (__SIGNATURE_REGION_LENGTH__)?__SIGNATURE_REGION_LENGTH__:0x400
+                0x00000400                        __USER_SIGNATURE_REGION_LENGTH__ = DEFINED (__USER_SIGNATURE_REGION_LENGTH__)?__USER_SIGNATURE_REGION_LENGTH__:0x400
+
+.hash
+ *(.hash)
+
+.dynsym
+ *(.dynsym)
+
+.dynstr
+ *(.dynstr)
+
+.gnu.version
+ *(.gnu.version)
+
+.gnu.version_d
+ *(.gnu.version_d)
+
+.gnu.version_r
+ *(.gnu.version_r)
+
+.rel.init
+ *(.rel.init)
+
+.rela.init
+ *(.rela.init)
+
+.rel.text
+ *(.rel.text)
+ *(.rel.text.*)
+ *(.rel.gnu.linkonce.t*)
+
+.rela.text
+ *(.rela.text)
+ *(.rela.text.*)
+ *(.rela.gnu.linkonce.t*)
+
+.rel.fini
+ *(.rel.fini)
+
+.rela.fini
+ *(.rela.fini)
+
+.rel.rodata
+ *(.rel.rodata)
+ *(.rel.rodata.*)
+ *(.rel.gnu.linkonce.r*)
+
+.rela.rodata
+ *(.rela.rodata)
+ *(.rela.rodata.*)
+ *(.rela.gnu.linkonce.r*)
+
+.rel.data
+ *(.rel.data)
+ *(.rel.data.*)
+ *(.rel.gnu.linkonce.d*)
+
+.rela.data
+ *(.rela.data)
+ *(.rela.data.*)
+ *(.rela.gnu.linkonce.d*)
+
+.rel.ctors
+ *(.rel.ctors)
+
+.rela.ctors
+ *(.rela.ctors)
+
+.rel.dtors
+ *(.rel.dtors)
+
+.rela.dtors
+ *(.rela.dtors)
+
+.rel.got
+ *(.rel.got)
+
+.rela.got
+ *(.rela.got)
+
+.rel.bss
+ *(.rel.bss)
+
+.rela.bss
+ *(.rela.bss)
+
+.rel.plt
+ *(.rel.plt)
+
+.rela.plt
+ *(.rela.plt)
+
+.text           0x00000000     0x6aaa
+ *(.vectors)
+ .vectors       0x00000000       0x68 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+                0x00000000                __vectors
+                0x00000000                __vector_default
+ *(.vectors)
+ *(.progmem.gcc*)
+                0x00000068                        . = ALIGN (0x2)
+                0x00000068                        __trampolines_start = .
+ *(.trampolines)
+ .trampolines   0x00000068        0x0 linker stubs
+ *(.trampolines*)
+                0x00000068                        __trampolines_end = .
+ *libprintf_flt.a:*(.progmem.data)
+ *libc.a:*(.progmem.data)
+ *(.progmem.*)
+ .progmem.data  0x00000068      0x892 ST7565R.o
+                0x00000068                PinTable
+                0x00000092                SymbolData
+                0x00000482                FontTable
+                0x00000582                FontData
+                0x000008fa                        . = ALIGN (0x2)
+ *(.lowtext)
+ *(.lowtext*)
+                0x000008fa                        __ctors_start = .
+ *(.ctors)
+                0x000008fa                        __ctors_end = .
+                0x000008fa                        __dtors_start = .
+ *(.dtors)
+                0x000008fa                        __dtors_end = .
+ SORT_BY_NAME(*)(.ctors)
+ SORT_BY_NAME(*)(.dtors)
+ *(.init0)
+ .init0         0x000008fa        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+                0x000008fa                __init
+ *(.init0)
+ *(.init1)
+ *(.init1)
+ *(.init2)
+ .init2         0x000008fa        0xc /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+ *(.init2)
+ *(.init3)
+ *(.init3)
+ *(.init4)
+ .init4         0x00000906       0x16 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_copy_data.o)
+                0x00000906                __do_copy_data
+ .init4         0x0000091c       0x10 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_clear_bss.o)
+                0x0000091c                __do_clear_bss
+ *(.init4)
+ *(.init5)
+ *(.init5)
+ *(.init6)
+ *(.init6)
+ *(.init7)
+ *(.init7)
+ *(.init8)
+ *(.init8)
+ *(.init9)
+ .init9         0x0000092c        0x8 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+ *(.init9)
+ *(.text)
+ .text          0x00000934        0x4 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+                0x00000934                __vector_22
+                0x00000934                __vector_1
+                0x00000934                __vector_24
+                0x00000934                __vector_12
+                0x00000934                __bad_interrupt
+                0x00000934                __vector_6
+                0x00000934                __vector_3
+                0x00000934                __vector_23
+                0x00000934                __vector_25
+                0x00000934                __vector_11
+                0x00000934                __vector_13
+                0x00000934                __vector_17
+                0x00000934                __vector_19
+                0x00000934                __vector_5
+                0x00000934                __vector_4
+                0x00000934                __vector_9
+                0x00000934                __vector_2
+                0x00000934                __vector_21
+                0x00000934                __vector_15
+                0x00000934                __vector_8
+                0x00000934                __vector_14
+                0x00000934                __vector_10
+                0x00000934                __vector_16
+                0x00000934                __vector_18
+                0x00000934                __vector_20
+ .text          0x00000938      0xbb6 main.o
+                0x00000938                Get_SemiPinDesignator
+                0x0000095a                Show_SemiPinout
+                0x00000986                Show_SimplePinout
+                0x000009cc                Show_Fail
+                0x000009e8                Show_Error
+                0x00000a2c                Show_SingleResistor
+                0x00000a5e                Show_Resistor
+                0x00000b86                Show_Capacitor
+                0x00000c46                Show_SemiCurrent
+                0x00000caa                Show_Diode_Cap
+                0x00000ccc                Show_SemiFlybackDiode
+                0x00000ce4                Show_Diode
+                0x00000f72                Show_BJT
+                0x00001154                Show_FET_Extras
+                0x0000123e                Show_FET_Channel
+                0x0000125e                Show_FET_Mode
+                0x0000127a                Show_FET
+                0x000012fa                Show_IGBT
+                0x00001318                Show_ThyristorTriac
+                0x00001360                Show_PUT
+                0x000013ae                Show_UJT
+                0x000013dc                CheckVoltageRefs
+                0x00001412                PowerOff
+                0x00001450                ShowBattery
+                0x000014a4                CheckBattery
+ .text          0x000014ee      0x676 user.o
+                0x000014ee                NumberOfDigits
+                0x00001530                CmpValue
+                0x00001640                RescaleValue
+                0x00001698                TestKey
+                0x000017ea                WaitKey
+                0x000017f6                ShortCircuit
+                0x0000185c                MarkItem
+                0x0000186e                MenuTool
+                0x0000199e                AdjustmentMenu
+                0x00001a0e                PresentMainMenu
+                0x00001abe                MainMenu
+ .text          0x00001b64       0xe0 pause.o
+                0x00001b64                MilliSleep
+                0x00001c30                __vector_7
+ .text          0x00001c44      0x7fe adjust.o
+                0x00001c44                SetAdjustmentDefaults
+                0x00001c6e                CheckSum
+                0x00001c88                ManageAdjustmentStorage
+                0x00001cf4                ShowAdjustmentValues
+                0x00001dcc                SelfAdjustment
+                0x000021e6                SelfTest
+ .text          0x00002442       0xe6 ADC.o
+                0x00002442                ReadU
+                0x00002504                ReadU_5ms
+                0x00002516                ReadU_20ms
+ .text          0x00002528      0x63c probes.o
+                0x00002528                UpdateProbes
+                0x000025e4                UpdateProbes2
+                0x000025f0                RestoreProbes
+                0x00002600                BackupProbes
+                0x00002612                ShortedPair
+                0x00002676                ShortedProbes
+                0x0000269a                DischargeCap
+                0x0000272a                DischargeProbes
+                0x00002888                PullProbe
+                0x000028c0                GetFactor
+                0x00002980                CheckProbes
+                0x00002b22                CheckAlternatives
+ .text          0x00002b64      0x3be display.o
+                0x00002b64                Display_NextLine
+                0x00002ba8                Display_EEString
+                0x00002bc6                Display_ProbeNumber
+                0x00002bce                Display_SemiPinDesignator
+                0x00002bd8                Display_Space
+                0x00002be0                Display_Minus
+                0x00002be8                Display_Colon
+                0x00002bf0                Display_EEString_Space
+                0x00002bfa                Display_NL_EEString
+                0x00002c14                Display_NL_EEString_Space
+                0x00002c32                LCD_ClearLine2
+                0x00002c42                LCD_ClearLine3
+                0x00002c52                Display_HexDigit
+                0x00002c62                Display_HexByte
+                0x00002c7a                Display_Value
+                0x00002d8e                Display_Value2
+                0x00002d98                Display_SignedValue
+                0x00002dde                Display_FancyProbeNumber
+                0x00002e4a                Display_FancySemiPinout
+                0x00002eb8                ChangeContrast
+ .text          0x00002f22      0x65a resistor.o
+                0x00002f22                SmallResistor
+                0x000030a8                CheckResistor
+                0x00003522                CheckSingleResistor
+ .text          0x0000357c      0x950 cap.o
+                0x0000357c                SetUpDelayTimer
+                0x00003592                DelayTimer
+                0x000035a4                MeasureESR
+                0x0000384c                LargeCap
+                0x00003af8                SmallCap
+                0x00003d98                MeasureCap
+ .text          0x00003ecc     0x1000 semi.o
+                0x00003ecc                SemiPinDesignators
+                0x00003f36                GetLeakageCurrent
+                0x00004006                SearchDiode
+                0x0000402c                CheckDiode
+                0x0000422e                VerifyMOSFET
+                0x00004260                GetGateThreshold
+                0x00004350                Get_hFE_C
+                0x000044ae                CheckTransistor
+                0x00004840                CheckDepletionModeFET
+                0x00004bc4                CheckThyristorTriac
+                0x00004d04                CheckPUT
+                0x00004da6                CheckUJT
+ .text          0x00004ecc      0x480 inductor.o
+                0x00004ecc                MeasureInductance
+                0x000050a4                MeasureInductor
+ .text          0x0000534c      0x3e4 tools_misc.o
+                0x0000534c                ProbePinout
+                0x00005378                Check_LED
+                0x000053a0                OptoCoupler_Tool
+ .text          0x00005730      0x15c tools_signal.o
+                0x00005730                PWM_Tool
+ .text          0x0000588c        0x0 tools_counter.o
+ .text          0x0000588c        0x0 tools_LC_Meter.o
+ .text          0x0000588c       0x38 SPI.o
+                0x0000588c                SPI_Setup
+                0x000058ac                SPI_Write_Byte
+ .text          0x000058c4        0x0 I2C.o
+ .text          0x000058c4        0x0 serial.o
+ .text          0x000058c4        0x0 commands.o
+ .text          0x000058c4        0x0 OneWire.o
+ .text          0x000058c4      0x978 IR_RX.o
+                0x000058c4                PulseCheck
+                0x000058f4                BiPhase_Demod
+                0x000059fe                PxM_Demod
+                0x00005aa8                SpecialBiPhasePulse
+                0x00005b2a                GetBits
+                0x00005b86                IR_Decode
+                0x00006116                IR_Detector
+ .text          0x0000623c        0x0 IR_TX.o
+ .text          0x0000623c        0x0 DHTxx.o
+ .text          0x0000623c        0x0 ADS7843.o
+ .text          0x0000623c        0x0 MAX6675.o
+ .text          0x0000623c        0x0 MAX31855.o
+ .text          0x0000623c        0x0 BH1750.o
+ .text          0x0000623c        0x0 INA226.o
+ .text          0x0000623c        0x0 HD44780.o
+ .text          0x0000623c        0x0 ILI9163.o
+ .text          0x0000623c        0x0 ILI9341.o
+ .text          0x0000623c        0x0 ILI9481.o
+ .text          0x0000623c        0x0 ILI9486.o
+ .text          0x0000623c        0x0 ILI9488.o
+ .text          0x0000623c        0x0 PCD8544.o
+ .text          0x0000623c        0x0 PCF8814.o
+ .text          0x0000623c        0x0 SH1106.o
+ .text          0x0000623c        0x0 SSD1306.o
+ .text          0x0000623c        0x0 ST7036.o
+ .text          0x0000623c      0x23a ST7565R.o
+                0x0000623c                LCD_BusSetup
+                0x00006248                LCD_Cmd
+                0x00006254                LCD_Data
+                0x00006260                LCD_DotPos
+                0x00006288                LCD_CharPos
+                0x000062a8                LCD_ClearLine
+                0x000062e4                LCD_Clear
+                0x00006300                LCD_Contrast
+                0x0000631c                LCD_Init
+                0x00006398                LCD_Char
+                0x00006402                LCD_Cursor
+                0x0000641e                LCD_Symbol
+ .text          0x00006476        0x0 ST7735.o
+ .text          0x00006476        0x0 Semi_ST7735.o
+ .text          0x00006476        0x0 ST7920.o
+ .text          0x00006476        0x0 STE2007.o
+ .text          0x00006476        0x0 VT100.o
+ .text          0x00006476        0x0 RD_Display.o
+ .text          0x00006476       0x4a wait.o
+                0x00006476                wait5s
+                0x00006478                wait4s
+                0x0000647a                wait3s
+                0x0000647c                wait2s
+                0x0000647e                wait1000ms
+                0x0000647e                wait1s
+                0x00006480                wait500ms
+                0x00006482                wait400ms
+                0x00006484                wait300ms
+                0x00006486                wait200ms
+                0x00006488                wait100ms
+                0x0000648c                wait50ms
+                0x0000648e                wait40ms
+                0x00006490                wait30ms
+                0x00006492                wait20ms
+                0x00006494                wait10ms
+                0x00006496                wait5ms
+                0x00006498                wait4ms
+                0x0000649a                wait3ms
+                0x0000649c                wait2ms
+                0x0000649e                wait1ms
+                0x000064a0                wait500us
+                0x000064a2                wait400us
+                0x000064a4                wait300us
+                0x000064a6                wait200us
+                0x000064a8                wait100us
+                0x000064aa                wait50us
+                0x000064ac                wait40us
+                0x000064ae                wait30us
+                0x000064b0                wait20us
+                0x000064b2                wait10us
+                0x000064b4                wait5us
+                0x000064b6                wait4us
+                0x000064b8                wait3us
+                0x000064ba                wait2us
+                0x000064bc                wait1us
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_mulsi3.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodqi4.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodhi4.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodsi4.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_negsi2.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_tablejump2.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_copy_data.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_clear_bss.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_umulhisi3.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_usmulhisi3.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_muluhisi3.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_prologue.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_epilogue.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libc.a(utoa_ncheck.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libc.a(strrev.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_block.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_byte.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_word.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eewr_block.o)
+ .text          0x000064c0        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eewr_byte.o)
+                0x000064c0                        . = ALIGN (0x2)
+ *(.text.*)
+ .text.startup  0x000064c0      0x2f0 main.o
+                0x000064c0                main
+ .text.libgcc.mul
+                0x000067b0       0x20 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_mulsi3.o)
+                0x000067b0                __mulsi3
+ .text.libgcc.div
+                0x000067d0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_mulsi3.o)
+ .text.libgcc   0x000067d0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_mulsi3.o)
+ .text.libgcc.prologue
+                0x000067d0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_mulsi3.o)
+ .text.libgcc.builtins
+                0x000067d0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_mulsi3.o)
+ .text.libgcc.fmul
+                0x000067d0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_mulsi3.o)
+ .text.libgcc.fixed
+                0x000067d0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_mulsi3.o)
+ .text.libgcc.mul
+                0x000067d0        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text.libgcc.div
+                0x000067d0       0x18 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodqi4.o)
+                0x000067d0                __udivmodqi4
+ .text.libgcc   0x000067e8        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text.libgcc.prologue
+                0x000067e8        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text.libgcc.builtins
+                0x000067e8        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text.libgcc.fmul
+                0x000067e8        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text.libgcc.fixed
+                0x000067e8        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodqi4.o)
+ .text.libgcc.mul
+                0x000067e8        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodqi4.o)
+ .text.libgcc.div
+                0x000067e8       0x1c /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodqi4.o)
+                0x000067e8                __divmodqi4
+ .text.libgcc   0x00006804        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodqi4.o)
+ .text.libgcc.prologue
+                0x00006804        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodqi4.o)
+ .text.libgcc.builtins
+                0x00006804        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodqi4.o)
+ .text.libgcc.fmul
+                0x00006804        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodqi4.o)
+ .text.libgcc.fixed
+                0x00006804        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodqi4.o)
+ .text.libgcc.mul
+                0x00006804        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text.libgcc.div
+                0x00006804       0x28 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodhi4.o)
+                0x00006804                __udivmodhi4
+ .text.libgcc   0x0000682c        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text.libgcc.prologue
+                0x0000682c        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text.libgcc.builtins
+                0x0000682c        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text.libgcc.fmul
+                0x0000682c        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text.libgcc.fixed
+                0x0000682c        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodhi4.o)
+ .text.libgcc.mul
+                0x0000682c        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodhi4.o)
+ .text.libgcc.div
+                0x0000682c       0x28 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodhi4.o)
+                0x0000682c                __divmodhi4
+                0x0000682c                _div
+ .text.libgcc   0x00006854        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodhi4.o)
+ .text.libgcc.prologue
+                0x00006854        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodhi4.o)
+ .text.libgcc.builtins
+                0x00006854        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodhi4.o)
+ .text.libgcc.fmul
+                0x00006854        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodhi4.o)
+ .text.libgcc.fixed
+                0x00006854        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodhi4.o)
+ .text.libgcc.mul
+                0x00006854        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text.libgcc.div
+                0x00006854       0x44 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodsi4.o)
+                0x00006854                __udivmodsi4
+ .text.libgcc   0x00006898        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text.libgcc.prologue
+                0x00006898        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text.libgcc.builtins
+                0x00006898        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text.libgcc.fmul
+                0x00006898        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text.libgcc.fixed
+                0x00006898        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodsi4.o)
+ .text.libgcc.mul
+                0x00006898        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodsi4.o)
+ .text.libgcc.div
+                0x00006898       0x2e /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodsi4.o)
+                0x00006898                __divmodsi4
+ .text.libgcc   0x000068c6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodsi4.o)
+ .text.libgcc.prologue
+                0x000068c6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodsi4.o)
+ .text.libgcc.builtins
+                0x000068c6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodsi4.o)
+ .text.libgcc.fmul
+                0x000068c6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodsi4.o)
+ .text.libgcc.fixed
+                0x000068c6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodsi4.o)
+ .text.libgcc.mul
+                0x000068c6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_negsi2.o)
+ .text.libgcc.div
+                0x000068c6       0x10 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_negsi2.o)
+                0x000068c6                __negsi2
+ .text.libgcc   0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_negsi2.o)
+ .text.libgcc.prologue
+                0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_negsi2.o)
+ .text.libgcc.builtins
+                0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_negsi2.o)
+ .text.libgcc.fmul
+                0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_negsi2.o)
+ .text.libgcc.fixed
+                0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_negsi2.o)
+ .text.libgcc.mul
+                0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc.div
+                0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc   0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc.prologue
+                0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc.builtins
+                0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc.fmul
+                0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc.fixed
+                0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+ .text.libgcc.mul
+                0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_tablejump2.o)
+ .text.libgcc.div
+                0x000068d6        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_tablejump2.o)
+ .text.libgcc   0x000068d6        0xc /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_tablejump2.o)
+                0x000068d6                __tablejump2__
+ .text.libgcc.prologue
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_tablejump2.o)
+ .text.libgcc.builtins
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_tablejump2.o)
+ .text.libgcc.fmul
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_tablejump2.o)
+ .text.libgcc.fixed
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_tablejump2.o)
+ .text.libgcc.mul
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc.div
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc   0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc.prologue
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc.builtins
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc.fmul
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc.fixed
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_copy_data.o)
+ .text.libgcc.mul
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc.div
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc   0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc.prologue
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc.builtins
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc.fmul
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc.fixed
+                0x000068e2        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_clear_bss.o)
+ .text.libgcc.mul
+                0x000068e2       0x1e /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_umulhisi3.o)
+                0x000068e2                __umulhisi3
+ .text.libgcc.div
+                0x00006900        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_umulhisi3.o)
+ .text.libgcc   0x00006900        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_umulhisi3.o)
+ .text.libgcc.prologue
+                0x00006900        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_umulhisi3.o)
+ .text.libgcc.builtins
+                0x00006900        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_umulhisi3.o)
+ .text.libgcc.fmul
+                0x00006900        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_umulhisi3.o)
+ .text.libgcc.fixed
+                0x00006900        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_umulhisi3.o)
+ .text.libgcc.mul
+                0x00006900        0xe /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_usmulhisi3.o)
+                0x00006900                __usmulhisi3
+                0x00006904                __usmulhisi3_tail
+ .text.libgcc.div
+                0x0000690e        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_usmulhisi3.o)
+ .text.libgcc   0x0000690e        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_usmulhisi3.o)
+ .text.libgcc.prologue
+                0x0000690e        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_usmulhisi3.o)
+ .text.libgcc.builtins
+                0x0000690e        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_usmulhisi3.o)
+ .text.libgcc.fmul
+                0x0000690e        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_usmulhisi3.o)
+ .text.libgcc.fixed
+                0x0000690e        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_usmulhisi3.o)
+ .text.libgcc.mul
+                0x0000690e       0x16 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_muluhisi3.o)
+                0x0000690e                __muluhisi3
+ .text.libgcc.div
+                0x00006924        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_muluhisi3.o)
+ .text.libgcc   0x00006924        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_muluhisi3.o)
+ .text.libgcc.prologue
+                0x00006924        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_muluhisi3.o)
+ .text.libgcc.builtins
+                0x00006924        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_muluhisi3.o)
+ .text.libgcc.fmul
+                0x00006924        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_muluhisi3.o)
+ .text.libgcc.fixed
+                0x00006924        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_muluhisi3.o)
+ .text.libgcc.mul
+                0x00006924        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_prologue.o)
+ .text.libgcc.div
+                0x00006924        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_prologue.o)
+ .text.libgcc   0x00006924        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_prologue.o)
+ .text.libgcc.prologue
+                0x00006924       0x38 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_prologue.o)
+                0x00006924                __prologue_saves__
+ .text.libgcc.builtins
+                0x0000695c        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_prologue.o)
+ .text.libgcc.fmul
+                0x0000695c        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_prologue.o)
+ .text.libgcc.fixed
+                0x0000695c        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_prologue.o)
+ .text.libgcc.mul
+                0x0000695c        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_epilogue.o)
+ .text.libgcc.div
+                0x0000695c        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_epilogue.o)
+ .text.libgcc   0x0000695c        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_epilogue.o)
+ .text.libgcc.prologue
+                0x0000695c       0x36 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_epilogue.o)
+                0x0000695c                __epilogue_restores__
+ .text.libgcc.builtins
+                0x00006992        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_epilogue.o)
+ .text.libgcc.fmul
+                0x00006992        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_epilogue.o)
+ .text.libgcc.fixed
+                0x00006992        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_epilogue.o)
+ .text.avr-libc
+                0x00006992       0x34 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libc.a(utoa_ncheck.o)
+                0x00006992                __utoa_ncheck
+                0x00006994                __utoa_common
+ .text.avr-libc
+                0x000069c6       0x20 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libc.a(strrev.o)
+                0x000069c6                strrev
+ .text.avr-libc
+                0x000069e6       0x20 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_block.o)
+                0x000069e6                eeprom_read_block
+                0x000069ea                eeprom_read_blraw
+ .text.avr-libc
+                0x00006a06       0x10 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_byte.o)
+                0x00006a06                eeprom_read_byte
+ .text.avr-libc
+                0x00006a16        0xc /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_word.o)
+                0x00006a16                eeprom_read_word
+ .text.avr-libc
+                0x00006a22       0x14 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eewr_block.o)
+                0x00006a22                eeprom_write_block
+ .text.avr-libc
+                0x00006a36       0x1c /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eewr_byte.o)
+                0x00006a36                eeprom_write_byte
+                0x00006a38                eeprom_write_r18
+                0x00006a52                        . = ALIGN (0x2)
+ *(.fini9)
+ .fini9         0x00006a52        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+                0x00006a52                exit
+                0x00006a52                _exit
+ *(.fini9)
+ *(.fini8)
+ *(.fini8)
+ *(.fini7)
+ *(.fini7)
+ *(.fini6)
+ *(.fini6)
+ *(.fini5)
+ *(.fini5)
+ *(.fini4)
+ *(.fini4)
+ *(.fini3)
+ *(.fini3)
+ *(.fini2)
+ *(.fini2)
+ *(.fini1)
+ *(.fini1)
+ *(.fini0)
+ .fini0         0x00006a52        0x4 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+ *(.fini0)
+ *(.hightext)
+ *(.hightext*)
+ *(.progmemx.*)
+                0x00006a56                        . = ALIGN (0x2)
+ *(.jumptables)
+ *(.jumptables*)
+ .jumptables.gcc.main
+                0x00006a56       0x36 main.o
+ .jumptables.gcc.MainMenu
+                0x00006a8c       0x1e user.o
+                0x00006aaa                        _etext = .
+
+.data           0x00800100       0x12 load address 0x00006aaa
+                0x00800100                        PROVIDE (__data_start = .)
+ *(.data)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+ .data          0x00800100        0x0 main.o
+ .data          0x00800100        0x0 user.o
+ .data          0x00800100        0x0 pause.o
+ .data          0x00800100        0x0 adjust.o
+ .data          0x00800100        0x0 ADC.o
+ .data          0x00800100        0x0 probes.o
+ .data          0x00800100        0x0 display.o
+ .data          0x00800100        0x0 resistor.o
+ .data          0x00800100        0x0 cap.o
+ .data          0x00800100        0x0 semi.o
+ .data          0x00800100        0x0 inductor.o
+ .data          0x00800100        0x0 tools_misc.o
+ .data          0x00800100        0x0 tools_signal.o
+ .data          0x00800100        0x0 tools_counter.o
+ .data          0x00800100        0x0 tools_LC_Meter.o
+ .data          0x00800100        0x0 SPI.o
+ .data          0x00800100        0x0 I2C.o
+ .data          0x00800100        0x0 serial.o
+ .data          0x00800100        0x0 commands.o
+ .data          0x00800100        0x0 OneWire.o
+ .data          0x00800100        0x0 IR_RX.o
+ .data          0x00800100        0x0 IR_TX.o
+ .data          0x00800100        0x0 DHTxx.o
+ .data          0x00800100        0x0 ADS7843.o
+ .data          0x00800100        0x0 MAX6675.o
+ .data          0x00800100        0x0 MAX31855.o
+ .data          0x00800100        0x0 BH1750.o
+ .data          0x00800100        0x0 INA226.o
+ .data          0x00800100        0x0 HD44780.o
+ .data          0x00800100        0x0 ILI9163.o
+ .data          0x00800100        0x0 ILI9341.o
+ .data          0x00800100        0x0 ILI9481.o
+ .data          0x00800100        0x0 ILI9486.o
+ .data          0x00800100        0x0 ILI9488.o
+ .data          0x00800100        0x0 PCD8544.o
+ .data          0x00800100        0x0 PCF8814.o
+ .data          0x00800100        0x0 SH1106.o
+ .data          0x00800100        0x0 SSD1306.o
+ .data          0x00800100        0x0 ST7036.o
+ .data          0x00800100        0x0 ST7565R.o
+ .data          0x00800100        0x0 ST7735.o
+ .data          0x00800100        0x0 Semi_ST7735.o
+ .data          0x00800100        0x0 ST7920.o
+ .data          0x00800100        0x0 STE2007.o
+ .data          0x00800100        0x0 VT100.o
+ .data          0x00800100        0x0 RD_Display.o
+ .data          0x00800100        0x0 wait.o
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_mulsi3.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodqi4.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodqi4.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodhi4.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodhi4.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodsi4.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodsi4.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_negsi2.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_tablejump2.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_copy_data.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_clear_bss.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_umulhisi3.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_usmulhisi3.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_muluhisi3.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_prologue.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_epilogue.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libc.a(utoa_ncheck.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libc.a(strrev.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_block.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_byte.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_word.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eewr_block.o)
+ .data          0x00800100        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eewr_byte.o)
+ *(.data*)
+ *(.gnu.linkonce.d*)
+ *(.rodata)
+ .rodata        0x00800100       0x12 probes.o
+ *(.rodata*)
+ *(.gnu.linkonce.r*)
+                0x00800112                        . = ALIGN (0x2)
+                0x00800112                        _edata = .
+                0x00800112                        PROVIDE (__data_end = .)
+
+.bss            0x00800112       0xe2
+                0x00800112                        PROVIDE (__bss_start = .)
+ *(.bss)
+ .bss           0x00800112        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+ .bss           0x00800112       0xde main.o
+                0x00800112                MissedParts
+                0x00800113                IR_Code
+                0x00800119                SPI
+                0x0080011a                Inductor
+                0x0080011f                AltSemi
+                0x00800126                Semi
+                0x00800141                Diodes
+                0x00800165                Caps
+                0x0080018f                Resistors
+                0x008001a4                Check
+                0x008001af                Probes
+                0x008001c1                NV
+                0x008001cc                Cfg
+                0x008001d9                UI
+                0x008001e4                OutBuffer
+ .bss           0x008001f0        0x0 user.o
+ .bss           0x008001f0        0x0 pause.o
+ .bss           0x008001f0        0x0 adjust.o
+ .bss           0x008001f0        0x0 ADC.o
+ .bss           0x008001f0        0x0 probes.o
+ .bss           0x008001f0        0x0 display.o
+ .bss           0x008001f0        0x0 resistor.o
+ .bss           0x008001f0        0x0 cap.o
+ .bss           0x008001f0        0x0 semi.o
+ .bss           0x008001f0        0x0 inductor.o
+ .bss           0x008001f0        0x0 tools_misc.o
+ .bss           0x008001f0        0x0 tools_signal.o
+ .bss           0x008001f0        0x0 tools_counter.o
+ .bss           0x008001f0        0x0 tools_LC_Meter.o
+ .bss           0x008001f0        0x0 SPI.o
+ .bss           0x008001f0        0x0 I2C.o
+ .bss           0x008001f0        0x0 serial.o
+ .bss           0x008001f0        0x0 commands.o
+ .bss           0x008001f0        0x0 OneWire.o
+ .bss           0x008001f0        0x2 IR_RX.o
+                0x008001f0                IR_Data_1
+                0x008001f1                IR_State
+ .bss           0x008001f2        0x0 IR_TX.o
+ .bss           0x008001f2        0x0 DHTxx.o
+ .bss           0x008001f2        0x0 ADS7843.o
+ .bss           0x008001f2        0x0 MAX6675.o
+ .bss           0x008001f2        0x0 MAX31855.o
+ .bss           0x008001f2        0x0 BH1750.o
+ .bss           0x008001f2        0x0 INA226.o
+ .bss           0x008001f2        0x0 HD44780.o
+ .bss           0x008001f2        0x0 ILI9163.o
+ .bss           0x008001f2        0x0 ILI9341.o
+ .bss           0x008001f2        0x0 ILI9481.o
+ .bss           0x008001f2        0x0 ILI9486.o
+ .bss           0x008001f2        0x0 ILI9488.o
+ .bss           0x008001f2        0x0 PCD8544.o
+ .bss           0x008001f2        0x0 PCF8814.o
+ .bss           0x008001f2        0x0 SH1106.o
+ .bss           0x008001f2        0x0 SSD1306.o
+ .bss           0x008001f2        0x0 ST7036.o
+ .bss           0x008001f2        0x2 ST7565R.o
+                0x008001f2                Y_Start
+                0x008001f3                X_Start
+ .bss           0x008001f4        0x0 ST7735.o
+ .bss           0x008001f4        0x0 Semi_ST7735.o
+ .bss           0x008001f4        0x0 ST7920.o
+ .bss           0x008001f4        0x0 STE2007.o
+ .bss           0x008001f4        0x0 VT100.o
+ .bss           0x008001f4        0x0 RD_Display.o
+ .bss           0x008001f4        0x0 wait.o
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_mulsi3.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodqi4.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodqi4.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodhi4.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodhi4.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_udivmodsi4.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_divmodsi4.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_negsi2.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_exit.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_tablejump2.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_copy_data.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_clear_bss.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_umulhisi3.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_usmulhisi3.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_muluhisi3.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_prologue.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/avr5/libgcc.a(_epilogue.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libc.a(utoa_ncheck.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libc.a(strrev.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_block.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_byte.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eerd_word.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eewr_block.o)
+ .bss           0x008001f4        0x0 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/libatmega328.a(eewr_byte.o)
+ *(.bss*)
+ *(COMMON)
+                0x008001f4                        PROVIDE (__bss_end = .)
+                0x00006aaa                        __data_load_start = LOADADDR (.data)
+                0x00006abc                        __data_load_end = (__data_load_start + SIZEOF (.data))
+
+.noinit         0x008001f4        0x0
+                [!provide]                        PROVIDE (__noinit_start = .)
+ *(.noinit .noinit.* .gnu.linkonce.n.*)
+                [!provide]                        PROVIDE (__noinit_end = .)
+                0x008001f4                        _end = .
+                [!provide]                        PROVIDE (__heap_start = .)
+                0x00000000                        __flmap_init_label = DEFINED (__flmap_noinit_start)?__flmap_noinit_start:0x0
+                0x00000000                        __flmap = DEFINED (__flmap)?__flmap:0x0
+
+.eeprom         0x00810000      0x2f1
+ *(.eeprom*)
+ .eeprom        0x00810000      0x2f1 main.o
+                0x00810000                Channel_table
+                0x00810003                Pin_table
+                0x00810006                Rh_table
+                0x00810009                Rl_table
+                0x0081000c                Inductor_table
+                0x0081004c                PWM_Freq_table
+                0x0081005c                SmallCap_table
+                0x0081006e                LargeCap_table
+                0x008100ca                Prefix_table
+                0x008100d2                Resistor_str
+                0x008100d7                Diode_CA_str
+                0x008100db                Diode_AC_str
+                0x008100df                Cap_str
+                0x008100e3                C_be_str
+                0x008100e7                R_BB_str
+                0x008100ec                t_off_str
+                0x008100f2                t_on_str
+                0x008100f7                If_str
+                0x008100fa                IR_Sharp_str
+                0x00810100                IR_Samsung_str
+                0x00810105                IR_RC6_str
+                0x0081010a                IR_RC5_str
+                0x0081010f                IR_Proton_str
+                0x00810114                IR_Motorola_str
+                0x00810118                IR_Matsushita_str
+                0x0081011c                IR_Kaseikyo_str
+                0x00810120                IR_JVC_str
+                0x00810124                IR_SIRC_str
+                0x00810129                IR_NEC_str
+                0x0081012d                V_GSoff_str
+                0x00810137                R_DS_str
+                0x0081013b                I_leak_str
+                0x0081013f                I_DSS_str
+                0x00810144                Profile2_str
+                0x00810147                Profile1_str
+                0x0081014a                CompOffset_str
+                0x00810150                Vcc_str
+                0x00810154                ROffset_str
+                0x00810157                CapOffset_str
+                0x0081015a                ProbeComb_str
+                0x00810163                Rh_str
+                0x00810168                Rl_str
+                0x0081016d                RiHigh_str
+                0x00810171                RiLow_str
+                0x00810175                RhHigh_str
+                0x00810179                RhLow_str
+                0x0081017d                URef_str
+                0x00810182                V_T_str
+                0x00810185                I_R_str
+                0x00810189                Vth_str
+                0x0081018d                DiodeCap_str
+                0x0081018f                Vf_str
+                0x00810192                I_CEO_str
+                0x00810197                V_GT_str
+                0x0081019c                V_BE_str
+                0x008101a0                h_FE_str
+                0x008101a4                PNP_str
+                0x008101a8                NPN_str
+                0x008101ac                C_gs_str
+                0x008101b0                IGBT_str
+                0x008101b5                Depletion_str
+                0x008101ba                Enhancement_str
+                0x008101bf                Channel_str
+                0x008101c3                FET_str
+                0x008101c7                MOS_str
+                0x008101cb                Version_str
+                0x008101d2                UJT_str
+                0x008101d6                Start_str
+                0x008101dc                CTR_str
+                0x008101e0                None_str
+                0x008101e5                OptoCoupler_str
+                0x008101f2                IR_Detector_str
+                0x008101fe                Contrast_str
+                0x00810207                PWM_str
+                0x0081020b                Low_str
+                0x0081020f                Weak_str
+                0x00810214                OK_str
+                0x00810217                Battery_str
+                0x0081021b                Selftest_str
+                0x00810220                Hertz_str
+                0x00810223                Bye_str
+                0x00810228                PUT_str
+                0x0081022c                Triac_str
+                0x00810232                Thyristor_str
+                0x00810236                BJT_str
+                0x0081023a                Checksum_str
+                0x00810243                Exit_str
+                0x00810248                Error_str
+                0x0081024f                DischargeFailed_str
+                0x00810258                ShortCircuit_str
+                0x00810267                Create_str
+                0x0081026e                Remove_str
+                0x00810275                Show_str
+                0x00810281                Load_str
+                0x00810286                Save_str
+                0x0081028b                Adjustment_str
+                0x00810296                Select_str
+                0x0081029d                Done_str
+                0x008102a3                Failed2_str
+                0x008102aa                Failed1_str
+                0x008102b7                Timeout_str
+                0x008102bf                Probing_str
+                0x008102ca                Tester_str
+                0x008102db                NV_Adjust_2
+                0x008102e6                NV_Adjust_1
+                0x008102f1                        __eeprom_end = .
+
+.fuse
+ *(.fuse)
+ *(.lfuse)
+ *(.hfuse)
+ *(.efuse)
+
+.lock
+ *(.lock*)
+
+.signature
+ *(.signature*)
+
+.stab
+ *(.stab)
+
+.stabstr
+ *(.stabstr)
+
+.stab.excl
+ *(.stab.excl)
+
+.stab.exclstr
+ *(.stab.exclstr)
+
+.stab.index
+ *(.stab.index)
+
+.stab.indexstr
+ *(.stab.indexstr)
+
+.comment        0x00000000       0x12
+ *(.comment)
+ .comment       0x00000000       0x12 main.o
+                                 0x13 (size before relaxing)
+ .comment       0x00000012       0x13 user.o
+ .comment       0x00000012       0x13 pause.o
+ .comment       0x00000012       0x13 adjust.o
+ .comment       0x00000012       0x13 ADC.o
+ .comment       0x00000012       0x13 probes.o
+ .comment       0x00000012       0x13 display.o
+ .comment       0x00000012       0x13 resistor.o
+ .comment       0x00000012       0x13 cap.o
+ .comment       0x00000012       0x13 semi.o
+ .comment       0x00000012       0x13 inductor.o
+ .comment       0x00000012       0x13 tools_misc.o
+ .comment       0x00000012       0x13 tools_signal.o
+ .comment       0x00000012       0x13 tools_counter.o
+ .comment       0x00000012       0x13 tools_LC_Meter.o
+ .comment       0x00000012       0x13 SPI.o
+ .comment       0x00000012       0x13 I2C.o
+ .comment       0x00000012       0x13 serial.o
+ .comment       0x00000012       0x13 commands.o
+ .comment       0x00000012       0x13 OneWire.o
+ .comment       0x00000012       0x13 IR_RX.o
+ .comment       0x00000012       0x13 IR_TX.o
+ .comment       0x00000012       0x13 DHTxx.o
+ .comment       0x00000012       0x13 ADS7843.o
+ .comment       0x00000012       0x13 MAX6675.o
+ .comment       0x00000012       0x13 MAX31855.o
+ .comment       0x00000012       0x13 BH1750.o
+ .comment       0x00000012       0x13 INA226.o
+ .comment       0x00000012       0x13 HD44780.o
+ .comment       0x00000012       0x13 ILI9163.o
+ .comment       0x00000012       0x13 ILI9341.o
+ .comment       0x00000012       0x13 ILI9481.o
+ .comment       0x00000012       0x13 ILI9486.o
+ .comment       0x00000012       0x13 ILI9488.o
+ .comment       0x00000012       0x13 PCD8544.o
+ .comment       0x00000012       0x13 PCF8814.o
+ .comment       0x00000012       0x13 SH1106.o
+ .comment       0x00000012       0x13 SSD1306.o
+ .comment       0x00000012       0x13 ST7036.o
+ .comment       0x00000012       0x13 ST7565R.o
+ .comment       0x00000012       0x13 ST7735.o
+ .comment       0x00000012       0x13 Semi_ST7735.o
+ .comment       0x00000012       0x13 ST7920.o
+ .comment       0x00000012       0x13 STE2007.o
+ .comment       0x00000012       0x13 VT100.o
+ .comment       0x00000012       0x13 RD_Display.o
+
+.note.gnu.avr.deviceinfo
+                0x00000000       0x3c
+ .note.gnu.avr.deviceinfo
+                0x00000000       0x3c /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+
+.gnu.build.attributes
+ *(.gnu.build.attributes .gnu.build.attributes.*)
+
+.note.gnu.build-id
+ *(.note.gnu.build-id)
+
+.debug
+ *(.debug)
+
+.line
+ *(.line)
+
+.debug_srcinfo
+ *(.debug_srcinfo)
+
+.debug_sfnames
+ *(.debug_sfnames)
+
+.debug_aranges  0x00000000      0x258
+ *(.debug_aranges)
+ .debug_aranges
+                0x00000000       0x28 main.o
+ .debug_aranges
+                0x00000028       0x20 user.o
+ .debug_aranges
+                0x00000048       0x20 pause.o
+ .debug_aranges
+                0x00000068       0x20 adjust.o
+ .debug_aranges
+                0x00000088       0x20 ADC.o
+ .debug_aranges
+                0x000000a8       0x20 probes.o
+ .debug_aranges
+                0x000000c8       0x20 display.o
+ .debug_aranges
+                0x000000e8       0x20 resistor.o
+ .debug_aranges
+                0x00000108       0x20 cap.o
+ .debug_aranges
+                0x00000128       0x20 semi.o
+ .debug_aranges
+                0x00000148       0x20 inductor.o
+ .debug_aranges
+                0x00000168       0x20 tools_misc.o
+ .debug_aranges
+                0x00000188       0x20 tools_signal.o
+ .debug_aranges
+                0x000001a8       0x18 tools_counter.o
+ .debug_aranges
+                0x000001c0       0x18 tools_LC_Meter.o
+ .debug_aranges
+                0x000001d8       0x20 SPI.o
+ .debug_aranges
+                0x000001f8       0x20 IR_RX.o
+ .debug_aranges
+                0x00000218       0x20 ST7565R.o
+ .debug_aranges
+                0x00000238       0x20 wait.o
+
+.debug_pubnames
+ *(.debug_pubnames)
+
+.debug_info     0x00000000     0xde52
+ *(.debug_info .gnu.linkonce.wi.*)
+ .debug_info    0x00000000      0x5f4 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+ .debug_info    0x000005f4     0x2ec2 main.o
+ .debug_info    0x000034b6      0xf33 user.o
+ .debug_info    0x000043e9      0x202 pause.o
+ .debug_info    0x000045eb     0x1047 adjust.o
+ .debug_info    0x00005632      0x2a6 ADC.o
+ .debug_info    0x000058d8      0xf7e probes.o
+ .debug_info    0x00006856     0x1006 display.o
+ .debug_info    0x0000785c      0x9c9 resistor.o
+ .debug_info    0x00008225      0xe9b cap.o
+ .debug_info    0x000090c0     0x12e9 semi.o
+ .debug_info    0x0000a3a9      0x863 inductor.o
+ .debug_info    0x0000ac0c      0xb71 tools_misc.o
+ .debug_info    0x0000b77d      0x305 tools_signal.o
+ .debug_info    0x0000ba82       0x5d tools_counter.o
+ .debug_info    0x0000badf       0x6b tools_LC_Meter.o
+ .debug_info    0x0000bb4a      0x1a2 SPI.o
+ .debug_info    0x0000bcec     0x1682 IR_RX.o
+ .debug_info    0x0000d36e      0xabe ST7565R.o
+ .debug_info    0x0000de2c       0x26 wait.o
+
+.debug_abbrev   0x00000000     0x2cb5
+ *(.debug_abbrev)
+ .debug_abbrev  0x00000000      0x5a2 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+ .debug_abbrev  0x000005a2      0x410 main.o
+ .debug_abbrev  0x000009b2      0x366 user.o
+ .debug_abbrev  0x00000d18       0xf6 pause.o
+ .debug_abbrev  0x00000e0e      0x24d adjust.o
+ .debug_abbrev  0x0000105b      0x14d ADC.o
+ .debug_abbrev  0x000011a8      0x2eb probes.o
+ .debug_abbrev  0x00001493      0x331 display.o
+ .debug_abbrev  0x000017c4      0x276 resistor.o
+ .debug_abbrev  0x00001a3a      0x370 cap.o
+ .debug_abbrev  0x00001daa      0x288 semi.o
+ .debug_abbrev  0x00002032      0x205 inductor.o
+ .debug_abbrev  0x00002237      0x20c tools_misc.o
+ .debug_abbrev  0x00002443      0x159 tools_signal.o
+ .debug_abbrev  0x0000259c       0x26 tools_counter.o
+ .debug_abbrev  0x000025c2       0x26 tools_LC_Meter.o
+ .debug_abbrev  0x000025e8       0xf1 SPI.o
+ .debug_abbrev  0x000026d9      0x2d7 IR_RX.o
+ .debug_abbrev  0x000029b0      0x2f1 ST7565R.o
+ .debug_abbrev  0x00002ca1       0x14 wait.o
+
+.debug_line     0x00000000     0xf1a7
+ *(.debug_line .debug_line.* .debug_line_end)
+ .debug_line    0x00000000       0x1d /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+ .debug_line    0x0000001d     0x1e28 main.o
+ .debug_line    0x00001e45     0x11e8 user.o
+ .debug_line    0x0000302d      0x2f4 pause.o
+ .debug_line    0x00003321     0x1218 adjust.o
+ .debug_line    0x00004539      0x317 ADC.o
+ .debug_line    0x00004850     0x11f1 probes.o
+ .debug_line    0x00005a41      0xb6a display.o
+ .debug_line    0x000065ab      0xd95 resistor.o
+ .debug_line    0x00007340     0x193b cap.o
+ .debug_line    0x00008c7b     0x2843 semi.o
+ .debug_line    0x0000b4be      0xac6 inductor.o
+ .debug_line    0x0000bf84      0x890 tools_misc.o
+ .debug_line    0x0000c814      0x391 tools_signal.o
+ .debug_line    0x0000cba5       0x2d tools_counter.o
+ .debug_line    0x0000cbd2       0x2e tools_LC_Meter.o
+ .debug_line    0x0000cc00      0x174 SPI.o
+ .debug_line    0x0000cd74        0x0 I2C.o
+ .debug_line    0x0000cd74        0x0 serial.o
+ .debug_line    0x0000cd74        0x0 commands.o
+ .debug_line    0x0000cd74        0x0 OneWire.o
+ .debug_line    0x0000cd74     0x1a82 IR_RX.o
+ .debug_line    0x0000e7f6        0x0 IR_TX.o
+ .debug_line    0x0000e7f6        0x0 DHTxx.o
+ .debug_line    0x0000e7f6        0x0 ADS7843.o
+ .debug_line    0x0000e7f6        0x0 MAX6675.o
+ .debug_line    0x0000e7f6        0x0 MAX31855.o
+ .debug_line    0x0000e7f6        0x0 BH1750.o
+ .debug_line    0x0000e7f6        0x0 INA226.o
+ .debug_line    0x0000e7f6        0x0 HD44780.o
+ .debug_line    0x0000e7f6        0x0 ILI9163.o
+ .debug_line    0x0000e7f6        0x0 ILI9341.o
+ .debug_line    0x0000e7f6        0x0 ILI9481.o
+ .debug_line    0x0000e7f6        0x0 ILI9486.o
+ .debug_line    0x0000e7f6        0x0 ILI9488.o
+ .debug_line    0x0000e7f6        0x0 PCD8544.o
+ .debug_line    0x0000e7f6        0x0 PCF8814.o
+ .debug_line    0x0000e7f6        0x0 SH1106.o
+ .debug_line    0x0000e7f6        0x0 SSD1306.o
+ .debug_line    0x0000e7f6        0x0 ST7036.o
+ .debug_line    0x0000e7f6      0x8a2 ST7565R.o
+ .debug_line    0x0000f098        0x0 ST7735.o
+ .debug_line    0x0000f098        0x0 Semi_ST7735.o
+ .debug_line    0x0000f098        0x0 ST7920.o
+ .debug_line    0x0000f098        0x0 STE2007.o
+ .debug_line    0x0000f098        0x0 VT100.o
+ .debug_line    0x0000f098        0x0 RD_Display.o
+ .debug_line    0x0000f098      0x10f wait.o
+
+.debug_frame    0x00000000     0x10d8
+ *(.debug_frame)
+ .debug_frame   0x00000000      0x2a0 main.o
+ .debug_frame   0x000002a0      0x1ac user.o
+ .debug_frame   0x0000044c       0x34 pause.o
+ .debug_frame   0x00000480       0xe8 adjust.o
+ .debug_frame   0x00000568       0x60 ADC.o
+ .debug_frame   0x000005c8      0x16c probes.o
+ .debug_frame   0x00000734      0x1dc display.o
+ .debug_frame   0x00000910       0xa4 resistor.o
+ .debug_frame   0x000009b4       0xec cap.o
+ .debug_frame   0x00000aa0      0x204 semi.o
+ .debug_frame   0x00000ca4       0xa4 inductor.o
+ .debug_frame   0x00000d48       0x98 tools_misc.o
+ .debug_frame   0x00000de0       0x58 tools_signal.o
+ .debug_frame   0x00000e38       0x34 SPI.o
+ .debug_frame   0x00000e6c      0x138 IR_RX.o
+ .debug_frame   0x00000fa4      0x134 ST7565R.o
+
+.debug_str      0x00000000     0x18f2
+ *(.debug_str)
+ .debug_str     0x00000000      0x208 /usr/lib/gcc/avr/14.2.0/../../../avr/lib/avr5/crtatmega328.o
+ .debug_str     0x00000208     0x16ea main.o
+                                0xd8c (size before relaxing)
+ .debug_str     0x000018f2      0x5cb user.o
+ .debug_str     0x000018f2      0x214 pause.o
+ .debug_str     0x000018f2      0x5e4 adjust.o
+ .debug_str     0x000018f2      0x22b ADC.o
+ .debug_str     0x000018f2      0x554 probes.o
+ .debug_str     0x000018f2      0x5ce display.o
+ .debug_str     0x000018f2      0x3ff resistor.o
+ .debug_str     0x000018f2      0x4c2 cap.o
+ .debug_str     0x000018f2      0x5e5 semi.o
+ .debug_str     0x000018f2      0x3e0 inductor.o
+ .debug_str     0x000018f2      0x4f7 tools_misc.o
+ .debug_str     0x000018f2      0x263 tools_signal.o
+ .debug_str     0x000018f2      0x177 tools_counter.o
+ .debug_str     0x000018f2      0x195 tools_LC_Meter.o
+ .debug_str     0x000018f2      0x1ed SPI.o
+ .debug_str     0x000018f2      0x101 I2C.o
+ .debug_str     0x000018f2      0x104 serial.o
+ .debug_str     0x000018f2      0x106 commands.o
+ .debug_str     0x000018f2      0x105 OneWire.o
+ .debug_str     0x000018f2      0x508 IR_RX.o
+ .debug_str     0x000018f2      0x103 IR_TX.o
+ .debug_str     0x000018f2      0x103 DHTxx.o
+ .debug_str     0x000018f2      0x105 ADS7843.o
+ .debug_str     0x000018f2      0x105 MAX6675.o
+ .debug_str     0x000018f2      0x106 MAX31855.o
+ .debug_str     0x000018f2      0x104 BH1750.o
+ .debug_str     0x000018f2      0x104 INA226.o
+ .debug_str     0x000018f2      0x105 HD44780.o
+ .debug_str     0x000018f2      0x105 ILI9163.o
+ .debug_str     0x000018f2      0x105 ILI9341.o
+ .debug_str     0x000018f2      0x105 ILI9481.o
+ .debug_str     0x000018f2      0x105 ILI9486.o
+ .debug_str     0x000018f2      0x105 ILI9488.o
+ .debug_str     0x000018f2      0x105 PCD8544.o
+ .debug_str     0x000018f2      0x105 PCF8814.o
+ .debug_str     0x000018f2      0x104 SH1106.o
+ .debug_str     0x000018f2      0x105 SSD1306.o
+ .debug_str     0x000018f2      0x104 ST7036.o
+ .debug_str     0x000018f2      0x36c ST7565R.o
+ .debug_str     0x000018f2      0x104 ST7735.o
+ .debug_str     0x000018f2      0x109 Semi_ST7735.o
+ .debug_str     0x000018f2      0x104 ST7920.o
+ .debug_str     0x000018f2      0x105 STE2007.o
+ .debug_str     0x000018f2      0x103 VT100.o
+ .debug_str     0x000018f2      0x108 RD_Display.o
+ .debug_str     0x000018f2       0x61 wait.o
+
+.debug_loc      0x00000000     0xaf5a
+ *(.debug_loc)
+ .debug_loc     0x00000000      0xf3d main.o
+ .debug_loc     0x00000f3d     0x1101 user.o
+ .debug_loc     0x0000203e      0x159 pause.o
+ .debug_loc     0x00002197      0xca9 adjust.o
+ .debug_loc     0x00002e40      0x236 ADC.o
+ .debug_loc     0x00003076      0xb21 probes.o
+ .debug_loc     0x00003b97      0xa76 display.o
+ .debug_loc     0x0000460d      0xa96 resistor.o
+ .debug_loc     0x000050a3     0x10b6 cap.o
+ .debug_loc     0x00006159     0x1add semi.o
+ .debug_loc     0x00007c36      0x96c inductor.o
+ .debug_loc     0x000085a2      0x5fd tools_misc.o
+ .debug_loc     0x00008b9f      0x263 tools_signal.o
+ .debug_loc     0x00008e02       0x61 SPI.o
+ .debug_loc     0x00008e63     0x183a IR_RX.o
+ .debug_loc     0x0000a69d      0x8bd ST7565R.o
+
+.debug_macinfo
+ *(.debug_macinfo)
+
+.debug_weaknames
+ *(.debug_weaknames)
+
+.debug_funcnames
+ *(.debug_funcnames)
+
+.debug_typenames
+ *(.debug_typenames)
+
+.debug_varnames
+ *(.debug_varnames)
+
+.debug_pubtypes
+ *(.debug_pubtypes)
+
+.debug_ranges   0x00000000       0xf8
+ *(.debug_ranges)
+ .debug_ranges  0x00000000       0x38 main.o
+ .debug_ranges  0x00000038       0x30 user.o
+ .debug_ranges  0x00000068       0x18 pause.o
+ .debug_ranges  0x00000080       0x30 display.o
+ .debug_ranges  0x000000b0       0x18 cap.o
+ .debug_ranges  0x000000c8       0x18 inductor.o
+ .debug_ranges  0x000000e0       0x18 ST7565R.o
+
+.debug_addr
+ *(.debug_addr)
+
+.debug_line_str
+ *(.debug_line_str)
+
+.debug_loclists
+ *(.debug_loclists)
+
+.debug_macro
+ *(.debug_macro)
+
+.debug_names
+ *(.debug_names)
+
+.debug_rnglists
+ *(.debug_rnglists)
+
+.debug_str_offsets
+ *(.debug_str_offsets)
+
+.debug_sup
+ *(.debug_sup)
+OUTPUT(ComponentTester elf32-avr)
+LOAD linker stubs
