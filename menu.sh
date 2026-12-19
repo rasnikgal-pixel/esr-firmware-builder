@@ -3,7 +3,10 @@
 source ~/esr_project/log.sh
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; NC="\033[0m"
 VERSION=$(cat ~/esr_project/version.txt 2>/dev/null || echo "1.0")
-DL_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58"
+DL_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
+[ -f ~/esr_project/active_dir.txt ] && DL_DIR=$(cat ~/esr_project/active_dir.txt)
+FW_VER=$(grep -o "\"v[0-9.]*\"" "$DL_DIR/variables.h" 2>/dev/null | head -1 | tr -d "\"")
+[ -z "$FW_VER" ] && FW_VER="?"
 OUT_DIR="/storage/emulated/0/Download"
 run_in_debian() { proot-distro login debian -- bash -c "cd \"$DL_DIR\" && $1"; }
 
@@ -29,6 +32,7 @@ while true; do
     echo -e "${YELLOW}   ESR Firmware Builder  v${VERSION}${NC}"
     prog=$(detect_programmer)
     echo -e "   Программатор: ${CYAN}${prog}${NC}"
+    echo -e "   Прошивка: ${GREEN}${FW_VER}${NC}  (${DL_DIR##*/})"
     echo -e "${YELLOW}=========================================${NC}"
     echo "1) Собрать прошивку (из Download) -> Download"
     echo "2) РЕДАКТОР ПРОШИВКИ (язык, частота, опции)"
@@ -52,6 +56,7 @@ while true; do
     echo "20) Быстрая сборка (clean + make + size + hex)"
 echo "21) Обновить исходники прошивки (заменить все файлы)"
 echo "22) Проверить исходники прошивки (перед сборкой)"
+    echo "23) Выбрать папку прошивки (${DL_DIR##*/})"
     echo "0) Выйти из приложения"
     echo -n "Выберите действие: "
     read choice
@@ -90,6 +95,16 @@ echo "22) Проверить исходники прошивки (перед с�
                 echo -e "${RED}✘ Ошибка сборки${NC}"
             fi
             read -p "Enter..." ;;
+        23)
+            mapfile -t dirs < <(find /storage/emulated/0/Download/ESR_Project/firmware -maxdepth 1 -type d -name "ComponentTester-*" | sort)
+            echo "Выберите папку:"
+            i=1; for d in "${dirs[@]}"; do v=${d##*/}; v=${v#ComponentTester-}; echo "  $i) $v"; i=$((i+1)); done
+            read -p "Выбор: " n
+            if [[ "$n" =~ ^[0-9]+$ ]] && [ $n -ge 1 ] && [ $n -le ${#dirs[@]} ]; then
+                echo "${dirs[$((n-1))]}" > ~/esr_project/active_dir.txt
+                echo "Выбрано: ${dirs[$((n-1))]##*/}"
+            fi
+            sleep 1 ;;
         0) exit 0 ;;
         *) sleep 1 ;;
     esac
