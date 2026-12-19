@@ -1,4 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
+~/esr_project/check_update.sh 2>/dev/null || true
 source ~/esr_project/log.sh
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; NC="\033[0m"
 VERSION=$(cat ~/esr_project/version.txt 2>/dev/null || echo "1.0")
