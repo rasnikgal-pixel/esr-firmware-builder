@@ -1,8 +1,11 @@
 #!/data/data/com.termux/files/usr/bin/bash
 BASE_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
+[ -f ~/esr_project/active_dir.txt ] && BASE_DIR=$(cat ~/esr_project/active_dir.txt)
 CONFIG_FILE="$BASE_DIR/config.h"; MAKEFILE="$BASE_DIR/Makefile"; CONFIG_328="$BASE_DIR/config_328.h"
 VERSION_FILE="$HOME/esr_project/version.txt"
 VER=$(cat "$VERSION_FILE" 2>/dev/null || echo "1")
+FWVER=$(grep -oE "Version_str\[\][^\"]*\"v[0-9.]+\"" "$BASE_DIR/variables.h" 2>/dev/null | grep -oE "v[0-9.]+" | head -1 | sed "s/^v//")
+[ -n "$FWVER" ] && VER="$FWVER"
 FREQ=$(grep -E "^FREQ[[:space:]]*=" "$MAKEFILE" | head -n 1 | sed -E "s/^FREQ[[:space:]]*=[[:space:]]*//" | tr -d "\r"); if [ -z "$FREQ" ]; then FREQ="8"; fi
 
 if grep -qE "^#define[[:space:]]+UI_RUSSIAN" "$CONFIG_FILE"; then LANG="RU"
