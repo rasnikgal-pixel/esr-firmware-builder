@@ -16,10 +16,12 @@ if ! command -v proot-distro &>/dev/null; then
     pkg install -y proot-distro
 fi
 
-# 2) Debian
-if ! proot-distro list 2>/dev/null | grep -q debian; then
+# 2) Debian (проверяем через login, а не list)
+if ! proot-distro login debian -- true 2>/dev/null; then
     echo -e "${YELLOW}Установка Debian...${NC}"
     proot-distro install debian
+else
+    echo -e "${GREEN}✔ Debian уже установлен${NC}"
 fi
 
 # 3) Инструменты в Debian
