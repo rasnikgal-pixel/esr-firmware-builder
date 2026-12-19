@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Выбор процессора — автонастройка config.h + Makefile
 set -u
-SRC="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58"
+SRC="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
 while true; do
   clear
   echo "=== Процессор ==="

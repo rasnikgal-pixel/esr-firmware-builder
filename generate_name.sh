@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-BASE_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58"
+BASE_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
 CONFIG_FILE="$BASE_DIR/config.h"; MAKEFILE="$BASE_DIR/Makefile"; CONFIG_328="$BASE_DIR/config_328.h"
 VERSION_FILE="$HOME/esr_project/version.txt"
 VER=$(cat "$VERSION_FILE" 2>/dev/null || echo "1")

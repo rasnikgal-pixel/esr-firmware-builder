@@ -3,7 +3,7 @@ set -e
 
 REPO="https://github.com/rasnikgal-pixel/esr-firmware-builder.git"
 INSTALL_DIR="$HOME/esr_project"
-SRC_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58"
+SRC_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
 
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
 
