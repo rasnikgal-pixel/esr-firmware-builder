@@ -2802,6 +2802,11 @@ int main(void)
 
   #ifdef UI_CENTER_ALIGN
     Display_CenterLine(2);                   /* center block: 2 lines */
+#ifdef UI_SPLASH_4PDA
+    Display_EEString_Center(Splash_str);   /* display: ESR METR T4 - 4PDA */
+    Display_EEString_Center(Version_str);  /* display: V 1.57a */
+    Display_EEString_Center(Year_str);     /* display: 2017 */
+#endif
     Display_EEString_Center(Tester_str);     /* display: Component Tester */
     Display_NL_EEString_Center(Version_str); /* display firmware version */
   #else

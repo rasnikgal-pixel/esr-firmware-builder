@@ -1153,6 +1153,7 @@
  */
 
 #define UI_BATTERY
+#define UI_SPLASH_4PDA       /* startup splash: "ESR METR T4 - 4PDA" / V version / 2017 (on by default) */
 
 //#define UI_R_INPUT         /* manual R (RiL/RiH) entry via menu: overrides auto-calibration (edit NV.RiL/NV.RiH, 0.1 Ohm) */
 #define UI_BAT_PCT_STEP_10       /* battery % step 10% (100/90/80..): honest for 3S Li-Ion plateau; exact 0-100 under #else */
