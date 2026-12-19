@@ -61,26 +61,29 @@ select_file() {
 echo -e "${CYAN}=== Прошивка тестера (USBasp) ===${NC}"
 echo ""
 
-# 1) Сначала выбор .hex
-echo -e "${CYAN}Выберите .hex:${NC}"
-if ! select_file "hex"; then
-    read -p "Enter..."
-    exit 1
-fi
-HEX_FILE="$SELECTED_FILE"
-echo -e "${GREEN}✔ Выбран: $(basename "$HEX_FILE")${NC}"
-echo ""
-
-# 2) Спросить про EEPROM
-read -p "Прошить также EEPROM (.eep)? (y/n): " eep_ans
-EEP_FILE=""
-if [ "$eep_ans" == "y" ]; then
-    echo -e "${CYAN}Выберите .eep:${NC}"
-    if select_file "eep"; then
+echo -e "${CYAN}Что прошивать?${NC}"
+echo "  1) Только Flash (.hex)"
+echo "  2) Только EEPROM (.eep)"
+echo "  3) Оба (Flash + EEPROM)"
+read -p "Выбор: " what
+HEX_FILE=""; EEP_FILE=""
+case "$what" in
+    1|3)
+        echo -e "${CYAN}Выберите .hex:${NC}"
+        if ! select_file "hex"; then read -p "Enter..."; exit 1; fi
+        HEX_FILE="$SELECTED_FILE"
+        echo -e "${GREEN}✔ Выбран: $(basename "$HEX_FILE")${NC}"
+        ;;
+esac
+case "$what" in
+    2|3)
+        echo -e "${CYAN}Выберите .eep:${NC}"
+        if ! select_file "eep"; then read -p "Enter..."; exit 1; fi
         EEP_FILE="$SELECTED_FILE"
         echo -e "${GREEN}✔ Выбран: $(basename "$EEP_FILE")${NC}"
-    fi
-fi
+        ;;
+esac
+[ -z "$HEX_FILE" ] && [ -z "$EEP_FILE" ] && { echo "Отмена"; read -p "Enter..."; exit 0; }
 
 # 3) Только теперь проверка программатора
 echo ""
@@ -95,12 +98,15 @@ echo ""
 
 # 4) Прошивка
 echo -e "${YELLOW}Прошивка...${NC}"
-if [ -n "$EEP_FILE" ]; then
+if [ -n "$HEX_FILE" ] && [ -n "$EEP_FILE" ]; then
     avrdude -c "$p" -p m328p -U flash:w:"$HEX_FILE":a -U eeprom:w:"$EEP_FILE":a
     log "program_both $HEX_FILE $EEP_FILE via $p"
-else
+elif [ -n "$HEX_FILE" ]; then
     avrdude -c "$p" -p m328p -U flash:w:"$HEX_FILE":a
     log "program_flash $HEX_FILE via $p"
+else
+    avrdude -c "$p" -p m328p -U eeprom:w:"$EEP_FILE":a
+    log "program_eeprom $EEP_FILE via $p"
 fi
 
 if [ $? -eq 0 ]; then
