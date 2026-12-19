@@ -1,0 +1,12 @@
+# build artifacts (ComponentTester Makefile:226 outputs *.o into source dir; *.hex/.eep/.lss/.map/.tgz)
+*.o
+*.hex
+*.eep
+*.lss
+*.map
+dep/
+*.tgz
+
+# duplicate source trees (rule 7 of the project: never commit, never delete — kept for local refs)
+1/
+Component_Tester_New/
