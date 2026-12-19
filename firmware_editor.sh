@@ -214,7 +214,7 @@ mass_toggle() {
 
 build_firmware() {
     echo -e "${YELLOW}Сборка...${NC}"
-    proot-distro login debian -- bash -c "cd '$BASE_DIR' && make 2>&1 | tail -n 30"
+    proot-distro login debian -- bash -c "cd '$BASE_DIR' && make -j4 2>&1 | tail -n 30"
     if [ $? -eq 0 ]; then
         ~/esr_project/size_check.sh
         local smart=$(~/esr_project/generate_name.sh)
@@ -272,6 +272,7 @@ while true; do
     read choice
     if [[ "$choice" =~ ^([0-9]+)\?$ ]]; then show_help "${BASH_REMATCH[1]}"; continue; fi
     case $choice in
+        24) ~/esr_project/interface_options.sh ;;
         1)
             clear
             echo "Выберите язык:"
