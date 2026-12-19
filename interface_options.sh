@@ -45,6 +45,8 @@ while true; do
     echo "16) Цветные значения (UI_COLORED_VALUES) $(get_status UI_COLORED_VALUES)"
     echo "17) Цветной курсор (UI_COLORED_CURSOR) $(get_status UI_COLORED_CURSOR)"
     echo "18) Инверт цветов LCD (UI_INVERT) $(get_status UI_INVERT)"
+    echo "19) Заставка 4PDA (UI_SPLASH_4PDA) $(get_status UI_SPLASH_4PDA)"
+    echo "20) Центрирование (UI_CENTER_ALIGN) $(get_status UI_CENTER_ALIGN)"
     echo "0) Назад"
     echo -n "Выберите действие: "
     read choice
@@ -68,6 +70,8 @@ while true; do
         16) toggle_define "UI_COLORED_VALUES" "Цветные значения"; sleep 1 ;;
         17) toggle_define "UI_COLORED_CURSOR" "Цветной курсор"; sleep 1 ;;
         18) toggle_define "UI_INVERT" "Инверт цветов LCD"; sleep 1 ;;
+        19) toggle_define "UI_SPLASH_4PDA" "Заставка 4PDA"; sleep 1 ;;
+        20) toggle_define "UI_CENTER_ALIGN" "Центрирование"; sleep 1 ;;
         0) break ;;
         *) sleep 1 ;;
     esac
