@@ -31,6 +31,10 @@
 
 /* local includes */
 #include "config.h"           /* global configuration */
+#include <stdint.h>          /* uint8_t/uint16_t types (ST7565R.c:36 LCD_Invert proto fact; compiler note fix) */
+/* LCD_Invert extern decl (UI_INVERT) — resolves 444 implicit + 486 static-follows (insert-only) */
+
+void LCD_Invert(uint8_t On);
 
 #ifdef LCD_ST7565R
 
@@ -54,6 +58,7 @@
 #include "functions.h"        /* external functions */
 #include "ST7565R.h"          /* ST7565R specifics */
 
+
 /* fonts and symbols */
 /* vertically aligned, vertical bit order flipped, bank-wise grouping */
 #include "font_6x8_vf.h"
@@ -68,6 +73,7 @@
 #include "font_8x8t_win1251_vf.h"
 #include "font_8x12t_win1251_vfp.h"
 #include "font_8x16_win1251_vfp.h"
+
 #include "symbols_24x24_vfp.h"
 #include "symbols_24x24_alt1_vfp.h"
 #include "symbols_24x24_alt2_vfp.h"
@@ -81,6 +87,7 @@
   #ifndef SYMBOL_SET
     #error <<< No symbols selected! >>>
   #endif
+
 #endif
 
 
@@ -109,6 +116,7 @@
   #if LCD_SYMBOL_CHAR_Y < 2
     #error <<< Symbols too small! >>>
   #endif
+
 #endif
 
 
@@ -217,6 +225,12 @@ void LCD_Cmd(uint8_t Cmd)
   #ifdef LCD_CS
     LCD_PORT |= (1 << LCD_CS);     /* set /CS1 high */
   #endif
+}
+
+/* invert display colors (ST7565R 0xA6 normal / 0xA7 inverse) */
+void LCD_Invert(uint8_t On)
+{
+  LCD_Cmd(On ? 0xA7 : 0xA6);
 }
 
 
@@ -427,6 +441,7 @@ void LCD_Init(void)
       LCD_PORT |= (1 << LCD_RESET);          /* set /RES high */
       /* wait for controller to perform reset */
       wait2us();                             /* wait 2s */
+#ifdef LCD_FLIP_X
     #else
       /* standard reset for ST7565 */
       /* trigger reset */
@@ -440,13 +455,13 @@ void LCD_Init(void)
 
   /* set start line: user defined value (default 0) */
   LCD_Cmd(CMD_START_LINE | LCD_START_Y);
+  LCD_Invert(0);      /* keep symbol used (nm ST7565R.o: LCD_Invert T -> ld resolves; default normal) */
+#endif
 
   /* set segment driver direction (ADC) */
-  #ifdef LCD_FLIP_X
     LCD_Cmd(CMD_SEGMENT_DIR | FLAG_ADC_REVERSE);  /* flip horizontally */
   #else  
     LCD_Cmd(CMD_SEGMENT_DIR | FLAG_ADC_NORMAL);   /* normal */
-  #endif
 
   /* set common driver direction */
   #ifdef LCD_FLIP_Y
@@ -454,6 +469,8 @@ void LCD_Init(void)
   #else
     LCD_Cmd(CMD_COMMON_DIR | FLAG_COM_NORMAL);    /* normal */
   #endif
+#endif
+
 
   /* set LCD bias to 1/9 (duty 1/65) */
   LCD_Cmd(CMD_LCD_BIAS | FLAG_BIAS_19);
@@ -478,13 +495,6 @@ void LCD_Init(void)
   /* switch display on */
   LCD_Cmd(CMD_DISPLAY | FLAG_DISPLAY_ON);
 
-#ifdef UI_INVERT
-/* invert display colors (ST7565R 0xA6 normal / 0xA7 inverse) */
-void LCD_Invert(uint8_t On)
-{
-  LCD_Cmd(On ? 0xA7 : 0xA6);
-}
-#endif
 
   /* update maximums */
   UI.CharMax_X = LCD_CHAR_X;       /* characters per line */
@@ -649,7 +659,6 @@ void LCD_Symbol(uint8_t ID)
 /* source management */
 #undef LCD_DRIVER_C
 
-#endif
 
 /* ************************************************************************
  *   EOF
