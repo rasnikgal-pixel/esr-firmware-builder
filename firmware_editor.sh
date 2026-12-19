@@ -271,6 +271,37 @@ while true; do
     echo -n "Выберите действие (или номер с ? для справки): "
     read choice
     if [[ "$choice" =~ ^([0-9]+)\?$ ]]; then show_help "${BASH_REMATCH[1]}"; continue; fi
+
+    # === Массовое переключение опций через пробел/запятую ===
+    if [[ "$choice" =~ [[:space:],] ]] && [[ ! "$choice" =~ ^[0-9]+\?$ ]]; then
+        for c in $(echo "$choice" | tr ',' ' '); do
+            if [[ "$c" =~ ^[0-9]+$ ]]; then
+                case $c in
+                    5) toggle_define "SW_ESR" "ESR";;
+                    6) toggle_define "SW_OLD_ESR" "Старая ESR";;
+                    7) toggle_define "HW_ZENER" "Стабилитроны";;
+                    8) toggle_define "SW_SELFTEST" "Калибровка";;
+                    9) toggle_define "SW_PWM_SIMPLE" "ШИМ";;
+                    10) toggle_define "SW_INDUCTOR" "Индуктивность";;
+                    11) toggle_define "SW_IR_RECEIVER" "IR-приёмник";;
+                    12) toggle_define "HW_BUZZER" "Buzzer";;
+                    13) toggle_define "HW_LOGIC_PROBE" "Логич. пробник";;
+                    14) toggle_define "BAT_DIVIDER" "Батарея";;
+                    15) toggle_define "UI_PROBE_COLORS" "Цветной дисплей";;
+                    16) toggle_define "SW_SYMBOLS" "Символы";;
+                    18) toggle_define "HW_FREQ_COUNTER_EXT" "Частотомер";;
+                    19) toggle_define "SW_OPTO_COUPLER" "Оптопары";;
+                    20) toggle_define "SW_UJT" "UJT";;
+                    21) toggle_define "SW_SCHOTTKY_BJT" "Диод Шоттки";;
+                    22) toggle_define "SW_C_BE" "Ёмкость Б-Э";;
+                    *) echo -e "${YELLOW}Пункт $c не поддерживает массовое переключение${NC}";;
+                esac
+            fi
+        done
+        sleep 2
+        continue
+    fi
+    # === Конец массового переключения ===
     case $choice in
         24) ~/esr_project/interface_options.sh ;;
         1)
