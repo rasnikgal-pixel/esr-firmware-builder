@@ -25,6 +25,10 @@
 
   /* firmware */
   const unsigned char Tester_str[] MEM_TYPE = "Component Tester";
+#ifdef UI_SPLASH_4PDA
+  const unsigned char Splash_str[] MEM_TYPE = "ESR METR T4 - 4PDA";
+  const unsigned char Year_str[] MEM_TYPE = "2017";
+#endif
 
 
   /* common terms and texts */

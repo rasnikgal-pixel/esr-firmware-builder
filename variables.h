@@ -117,14 +117,26 @@
   #endif
 
   /* basic adjustment values: profile #1 */
-  const Adjust_Type     NV_Adjust_1 EEMEM = {R_MCU_LOW, R_MCU_HIGH, NV_R_ZERO, NV_C_ZERO, UREF_OFFSET, COMPARATOR_OFFSET, LCD_CONTRAST, 0};
+  const Adjust_Type     NV_Adjust_1 EEMEM = {R_MCU_LOW, R_MCU_HIGH, NV_R_ZERO, NV_C_ZERO, UREF_OFFSET, COMPARATOR_OFFSET, LCD_CONTRAST,
+#ifdef UI_INVERT
+  0,               /* NV.Invert (default off) */
+#endif
+  0};
 
   /* basic adjustment values: profile #2 */
-  const Adjust_Type     NV_Adjust_2 EEMEM = {R_MCU_LOW, R_MCU_HIGH, NV_R_ZERO, NV_C_ZERO, UREF_OFFSET, COMPARATOR_OFFSET, LCD_CONTRAST, 0};
+  const Adjust_Type     NV_Adjust_2 EEMEM = {R_MCU_LOW, R_MCU_HIGH, NV_R_ZERO, NV_C_ZERO, UREF_OFFSET, COMPARATOR_OFFSET, LCD_CONTRAST,
+#ifdef UI_INVERT
+  0,               /* NV.Invert (default off) */
+#endif
+  0};
 
   #ifdef UI_THREE_PROFILES
     /* basic adjustment values: profile #3 */
-    const Adjust_Type   NV_Adjust_3 EEMEM = {R_MCU_LOW, R_MCU_HIGH, NV_R_ZERO, NV_C_ZERO, UREF_OFFSET, COMPARATOR_OFFSET, LCD_CONTRAST, 0};
+    const Adjust_Type   NV_Adjust_3 EEMEM = {R_MCU_LOW, R_MCU_HIGH, NV_R_ZERO, NV_C_ZERO, UREF_OFFSET, COMPARATOR_OFFSET, LCD_CONTRAST,
+#ifdef UI_INVERT
+  0,               /* NV.Invert (default off) */
+#endif
+  0};
   #endif
 
   #ifdef HW_TOUCH
@@ -164,7 +176,7 @@
 
 
   /* firmware */
-  const unsigned char Version_str[] MEM_TYPE = "v1.57m";
+  const unsigned char Version_str[] MEM_TYPE = "v1.58";
 
 
   /* common terms and texts */
