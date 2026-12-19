@@ -1881,6 +1881,8 @@ void AdjustmentMenu(uint8_t Mode)
 #define MENUITEM_DIODE_LED        41
 #define MENUITEM_METER_5VDC       42
 #define MENUITEM_INA226           43
+#define MENUITEM_INVERT           44
+#define MENUITEM_R_INPUT          45
 
 
 /*
@@ -2277,6 +2279,17 @@ uint8_t PresentMainMenu(void)
   /* rotary encoder check */
   Item_Str[n] = (void *)Encoder_str;
   Item_ID[n] = MENUITEM_ENCODER;
+#ifdef UI_INVERT
+  Item_Str[n] = (void *)Invert_str;
+  Item_ID[n] = MENUITEM_INVERT;
+  n++;
+#endif
+#ifdef UI_R_INPUT
+  Item_Str[n] = (void *)R_Str_str;
+  Item_ID[n] = MENUITEM_R_INPUT;
+  n++;
+#endif
+
   n++;
   #endif
 
@@ -2775,6 +2788,20 @@ uint8_t MainMenu(void)
     #ifdef SW_MONITOR_L
     /* monitor L */
     case MENUITEM_MONITOR_L:
+#ifdef UI_INVERT
+    /* invert display colors */
+    case MENUITEM_INVERT:
+      NV.Invert ^= 1;
+      LCD_Invert(NV.Invert);
+      ManageAdjustmentStorage(STORAGE_SAVE, 1);
+      break;
+#endif
+#ifdef UI_R_INPUT
+    /* manual R values (RiL/RiH) entry */
+    case MENUITEM_R_INPUT:
+      EditRValues();
+      break;
+#endif
       Monitor_L();
       break;
     #endif
@@ -3022,3 +3049,22 @@ uint8_t MainMenu(void)
 /* ************************************************************************
  *   EOF
  * ************************************************************************ */
+
+#ifdef UI_R_INPUT
+/* manual entry of RiL/RiH (0.1 Ohm units, stored in NV.RiL/NV.RiH via Adjust profile) */
+uint8_t EditRValues(void)
+{
+  uint8_t item = 0;                 /* 0=done, 1=RiL, 2=RiH */
+  uint16_t val[2];
+  val[0] = NV.RiL;                  /* 0.1 Ohm */
+  val[1] = NV.RiH;
+  item = UI_MenuSelect("R: Ri- Ri+");  /* select Ri- / Ri+ / Exit (reuse menu helper) */
+  if (item == 0) return 0;
+  /* +/- step 1 (0.1 Ohm), digit wrap 0-65535 handled by UI increment helper */
+  val[item-1] = UI_ValueEdit(val[item-1], 1, 0, 65535);
+  NV.RiL = val[0];
+  NV.RiH = val[1];
+  ManageAdjustmentStorage(STORAGE_SAVE, 1);
+  return 1;
+}
+#endif

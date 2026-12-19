@@ -2469,6 +2469,9 @@ void ShowBatteryPercent(void)
   if (mv < 10800) pct = 0;            /* below 10.8 V -> MCU near brown-out (2.7 V on PC5) */
   else pct = (mv - 10800) * 100 / 1800;   /* 10.8..12.6 V -> 0..100 % */
   if (pct > 100) pct = 100;
+#ifdef UI_BAT_PCT_STEP_10
+  pct = (uint8_t)((pct + 5) / 10) * 10;   /* 100/90/80/.../0 */
+#endif
   char buf[5];
   buf[0] = '0' + (pct / 10);
   buf[1] = '0' + (pct % 10);
@@ -2783,6 +2786,9 @@ int main(void)
   /* set extra stuff */
   #ifdef SW_CONTRAST
   LCD_Contrast(NV.Contrast);            /* set LCD contrast */
+#ifdef UI_INVERT
+  if (NV.Invert) LCD_Invert(1);      /* apply invert at startup */
+#endif
   #endif
 
 
