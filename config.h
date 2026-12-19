@@ -1155,10 +1155,10 @@
 #define UI_BATTERY
 #define UI_SPLASH_4PDA       /* startup splash: "ESR METR T4 - 4PDA" / V version / 2017 (on by default) */
 
-//#define UI_R_INPUT         /* manual R (RiL/RiH) entry via menu: overrides auto-calibration (edit NV.RiL/NV.RiH, 0.1 Ohm) */
+#define UI_R_INPUT         /* manual R (RiL/RiH) entry via menu: overrides auto-calibration (edit NV.RiL/NV.RiH, 0.1 Ohm) */
 #define UI_BAT_PCT_STEP_10       /* battery % step 10% (100/90/80..): honest for 3S Li-Ion plateau; exact 0-100 under #else */
 
-//#define UI_INVERT          /* invert LCD colors (white<->black) via ST7565R 0xA6/0xA7 */
+#define UI_INVERT          /* invert LCD colors (white<->black) via ST7565R 0xA6/0xA7 */
 
 
 /*
@@ -1285,7 +1285,7 @@
  *  - uncomment to enable
  */
 
-//#define UI_CENTER_ALIGN
+#define UI_CENTER_ALIGN
 
 
 /*
