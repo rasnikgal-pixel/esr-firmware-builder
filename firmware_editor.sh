@@ -72,10 +72,10 @@ toggle_define() {
 set_language() {
     local lang="$1"; local description="$2"; prepare_file
     for l in UI_ENGLISH UI_BRAZILIAN UI_CZECH UI_CZECH_2 UI_DANISH UI_FRENCH UI_GERMAN UI_ITALIAN UI_POLISH UI_POLISH_2 UI_ROMANIAN UI_RUSSIAN UI_RUSSIAN_2 UI_SPANISH; do
-        sed -i "s/^#define[[:space:]]*$l/\/\/#define $l/" "$TMP_FILE"
+        sed -i -E "s/^([[:space:]]*)#define([[:space:]]+)$l([^A-Za-z0-9_].*)?$/\1\/\/#define\2$l\3/" "$TMP_FILE"
     done
-    if grep -q "^//#define[[:space:]]*$lang" "$TMP_FILE"; then
-        sed -i "s/^\/\/#define[[:space:]]*$lang/#define $lang/" "$TMP_FILE"
+    sed -i -E "s/^([[:space:]]*)\/\/[[:space:]]*#?define[[:space:]]*$lang([^A-Za-z0-9_].*)?$/\1#define $lang\2/" "$TMP_FILE"
+    if grep -qE "^#define[[:space:]]*$lang" "$TMP_FILE"; then
         save_file; echo -e "${GREEN}✔ Язык: $description${NC}"
     else echo -e "${RED}✘ Язык $lang не найден${NC}"; fi
 }
