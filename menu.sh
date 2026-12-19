@@ -4,9 +4,6 @@ source ~/esr_project/log.sh
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; NC="\033[0m"
 VERSION=$(cat ~/esr_project/version.txt 2>/dev/null || echo "1.0")
 DL_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
-[ -f ~/esr_project/active_dir.txt ] && DL_DIR=$(cat ~/esr_project/active_dir.txt)
-FW_VER=$(grep -o "\"v[0-9.]*\"" "$DL_DIR/variables.h" 2>/dev/null | head -1 | tr -d "\"")
-[ -z "$FW_VER" ] && FW_VER="?"
 OUT_DIR="/storage/emulated/0/Download"
 run_in_debian() { proot-distro login debian -- bash -c "cd \"$DL_DIR\" && $1"; }
 
@@ -28,6 +25,9 @@ detect_programmer() {
 
 while true; do
     clear
+    [ -f ~/esr_project/active_dir.txt ] && DL_DIR=$(cat ~/esr_project/active_dir.txt)
+    FW_VER=$(grep -o "\"v[0-9.]*\"" "$DL_DIR/variables.h" 2>/dev/null | head -1 | tr -d "\"")
+    [ -z "$FW_VER" ] && FW_VER="?"
     echo -e "${YELLOW}=========================================${NC}"
     echo -e "${YELLOW}   ESR Firmware Builder  v${VERSION}${NC}"
     prog=$(detect_programmer)
