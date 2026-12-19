@@ -44,6 +44,7 @@ while true; do
     echo "15) Цветные заголовки (UI_COLORED_TITLES) $(get_status UI_COLORED_TITLES)"
     echo "16) Цветные значения (UI_COLORED_VALUES) $(get_status UI_COLORED_VALUES)"
     echo "17) Цветной курсор (UI_COLORED_CURSOR) $(get_status UI_COLORED_CURSOR)"
+    echo "18) Инверт цветов LCD (UI_INVERT) $(get_status UI_INVERT)"
     echo "0) Назад"
     echo -n "Выберите действие: "
     read choice
@@ -66,6 +67,7 @@ while true; do
         15) toggle_define "UI_COLORED_TITLES" "Цветные заголовки"; sleep 1 ;;
         16) toggle_define "UI_COLORED_VALUES" "Цветные значения"; sleep 1 ;;
         17) toggle_define "UI_COLORED_CURSOR" "Цветной курсор"; sleep 1 ;;
+        18) toggle_define "UI_INVERT" "Инверт цветов LCD"; sleep 1 ;;
         0) break ;;
         *) sleep 1 ;;
     esac
