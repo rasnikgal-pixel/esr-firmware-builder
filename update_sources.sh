@@ -1,15 +1,15 @@
 #!/data/data/com.termux/files/usr/bin/bash
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
 
-DST="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m"
+DST="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58"
 BACKUP_DIR="$HOME/esr_project/backups/sources_$(date +%Y%m%d_%H%M%S)"
 
 # Возможные источники свежих исходников (проверяются по порядку)
 CANDIDATES=(
-    "/storage/emulated/0/Download/ESR_Project/esr_full_backup/esr_project/sources/ComponentTester-1.57m"
-    "/storage/emulated/0/Download/esr_full_backup/esr_project/sources/ComponentTester-1.57m"
-    "/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m/Component_Tester_New"
-    "/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m/1"
+    "/storage/emulated/0/Download/ESR_Project/esr_full_backup/esr_project/sources/ComponentTester-1.58"
+    "/storage/emulated/0/Download/esr_full_backup/esr_project/sources/ComponentTester-1.58"
+    "/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58/Component_Tester_New"
+    "/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58/1"
 )
 
 echo -e "${CYAN}=== Обновление исходников прошивки ===${NC}"

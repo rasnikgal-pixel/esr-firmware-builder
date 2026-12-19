@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
-BASE_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m"
+BASE_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58"
 CONFIG_FILE="$BASE_DIR/config.h"; MAKEFILE="$BASE_DIR/Makefile"; CONFIG_328="$BASE_DIR/config_328.h"
 TMP_FILE="$HOME/esr_project/temp_config.h"
 

@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
-CONFIG_FILE="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m/config.h"
+CONFIG_FILE="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58/config.h"
 PROF_DIR="$HOME/esr_project/profiles/precision"
 
 mkdir -p "$PROF_DIR"

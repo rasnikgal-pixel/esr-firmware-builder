@@ -3,7 +3,7 @@
 source ~/esr_project/log.sh
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; NC="\033[0m"
 VERSION=$(cat ~/esr_project/version.txt 2>/dev/null || echo "1.0")
-DL_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m"
+DL_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58"
 OUT_DIR="/storage/emulated/0/Download"
 run_in_debian() { proot-distro login debian -- bash -c "cd \"$DL_DIR\" && $1"; }
 

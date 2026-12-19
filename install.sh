@@ -3,7 +3,7 @@ set -e
 
 REPO="https://github.com/rasnikgal-pixel/esr-firmware-builder.git"
 INSTALL_DIR="$HOME/esr_project"
-SRC_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m"
+SRC_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58"
 
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
 
@@ -40,12 +40,12 @@ fi
 # 5) Копирование исходников (только корневые .c/.h/Makefile, без дубликатов)
 echo -e "${YELLOW}Копирование исходников...${NC}"
 mkdir -p "$SRC_DIR"
-cp "$INSTALL_DIR"/sources/ComponentTester-1.57m/*.c "$SRC_DIR"/ 2>/dev/null
-cp "$INSTALL_DIR"/sources/ComponentTester-1.57m/*.h "$SRC_DIR"/ 2>/dev/null
-cp "$INSTALL_DIR"/sources/ComponentTester-1.57m/Makefile "$SRC_DIR"/ 2>/dev/null
-cp "$INSTALL_DIR"/sources/ComponentTester-1.57m/*.S "$SRC_DIR"/ 2>/dev/null
-cp -r "$INSTALL_DIR"/sources/ComponentTester-1.57m/bitmaps "$SRC_DIR"/ 2>/dev/null
-cp -r "$INSTALL_DIR"/sources/ComponentTester-1.57m/dep "$SRC_DIR"/ 2>/dev/null
+cp "$INSTALL_DIR"/sources/ComponentTester-1.58/*.c "$SRC_DIR"/ 2>/dev/null
+cp "$INSTALL_DIR"/sources/ComponentTester-1.58/*.h "$SRC_DIR"/ 2>/dev/null
+cp "$INSTALL_DIR"/sources/ComponentTester-1.58/Makefile "$SRC_DIR"/ 2>/dev/null
+cp "$INSTALL_DIR"/sources/ComponentTester-1.58/*.S "$SRC_DIR"/ 2>/dev/null
+cp -r "$INSTALL_DIR"/sources/ComponentTester-1.58/bitmaps "$SRC_DIR"/ 2>/dev/null
+cp -r "$INSTALL_DIR"/sources/ComponentTester-1.58/dep "$SRC_DIR"/ 2>/dev/null
 
 # 6) Права и автозапуск
 echo -e "${YELLOW}Настройка прав и автозапуска...${NC}"

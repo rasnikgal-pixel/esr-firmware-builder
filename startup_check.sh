@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
-DL_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m"
+DL_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58"
 ARCHIVE="/storage/emulated/0/Download/esr_full_backup.tar.gz"
 
 ISSUES=0
@@ -10,7 +10,7 @@ echo ""
 
 # 1) Исходники
 if [ -f "$DL_DIR/config.h" ] && [ -f "$DL_DIR/Makefile" ]; then
-    echo -e "${GREEN}✔ Исходники ComponentTester-1.57m на месте${NC}"
+    echo -e "${GREEN}✔ Исходники ComponentTester-1.58 на месте${NC}"
 else
     echo -e "${RED}✘ Исходники не найдены в $DL_DIR${NC}"
     ISSUES=$((ISSUES+1))

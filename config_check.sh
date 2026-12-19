@@ -1,8 +1,8 @@
 #!/data/data/com.termux/files/usr/bin/bash
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
-CONFIG_FILE="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m/config.h"
-CONFIG_328="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m/config_328.h"
-MAKEFILE="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m/Makefile"
+CONFIG_FILE="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58/config.h"
+CONFIG_328="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58/config_328.h"
+MAKEFILE="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.58/Makefile"
 
 ERRORS=0
 WARNINGS=0

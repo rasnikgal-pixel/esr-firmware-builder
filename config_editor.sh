@@ -5,7 +5,7 @@ YELLOW="\033[1;33m"
 CYAN="\033[0;36m"
 NC="\033[0m"
 
-WORK_DIR="/data/data/com.termux/files/home/esr_project/sources/ComponentTester-1.57m"
+WORK_DIR="/data/data/com.termux/files/home/esr_project/sources/ComponentTester-1.58"
 CONFIG_FILE="$WORK_DIR/config.h"
 MAKEFILE="$WORK_DIR/Makefile"
 
