@@ -64,7 +64,6 @@ echo "22) Проверить исходники прошивки (перед с�
         21) ~/esr_project/update_sources.sh ;;
         22) ~/esr_project/check_sources.sh ;;
         1)     read -p "Папка исходников прошивки [$(grep -oE ComponentTester[^[:space:]]* ~/esr_project/active_dir.txt 2>/dev/null || echo "$BASE_DIR")]: " sdir ;;
-        1)     read -p "Папка исходников прошивки [$(grep -oE ComponentTester[^[:space:]]* ~/esr_project/active_dir.txt 2>/dev/null || echo "$BASE_DIR")]"  sdir ;;
         2) ~/esr_project/firmware_editor.sh ;;
         3) ~/esr_project/display_changer.sh ;;
         4) ~/esr_project/program.sh ;;
