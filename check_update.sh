@@ -15,6 +15,8 @@ REMOTE_VER=$(curl -s --max-time 5 -H "Accept: application/vnd.github.v3.raw" "$A
 
 # Сравнение версий: если локальная не меньше — выходим
 if [ "$(printf '%s\n' "$LOCAL_VER" "$REMOTE_VER" | sort -V | tail -1)" == "$LOCAL_VER" ]; then
+    echo -e "${GREEN}✔ Вы используете актуальную версию ($LOCAL_VER)${NC}"
+    read -p "Нажмите Enter..." _upd_enter
     exit 0
 fi
 
