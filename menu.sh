@@ -100,7 +100,6 @@ echo "22) Проверить исходники прошивки (перед с�
             mapfile -t dirs < <(find /storage/emulated/0/Download/ESR_Project/firmware -maxdepth 1 -type d -name "ComponentTester-*" | sort)
             echo "Выберите папку:"
         i=1; for d in "${dirs[@]}"; do v=${d##*/}; v=${v#ComponentTester-}; echo "  $i) $v"; i=$((i+1)); done ;;
-            for d in "${dirs[@]}"; do v=${d##*/}; v=${v#ComponentTester-}; echo "  $i) $v"; i=$((i+1)); done
             read -p "Выбор: " n
             if [[ "$n" =~ ^[0-9]+$ ]] && [ $n -ge 1 ] && [ $n -le ${#dirs[@]} ]; then
                 echo "${dirs[$((n-1))]}" > ~/esr_project/active_dir.txt
