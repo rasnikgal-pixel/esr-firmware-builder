@@ -63,7 +63,7 @@ echo "22) Проверить исходники прошивки (перед с�
     case $choice in
         21) ~/esr_project/update_sources.sh ;;
         22) ~/esr_project/check_sources.sh ;;
-        1)     read -p "Папка исходников прошивки [$(grep -oE ComponentTester[^[:space:]]* ~/esr_project/active_dir.txt 2>/dev/null || echo "$BASE_DIR")]" " sdir ;;
+        1)     read -p "Папка исходников прошивки [$(grep -oE ComponentTester[^[:space:]]* ~/esr_project/active_dir.txt 2>/dev/null || echo "$BASE_DIR")]"  sdir ;;
     echo "${GREEN}Сборка...${NC}"; run_in_debian "make"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART_NAME=$(~/esr_project/generate_name.sh); cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/${SMART_NAME}.hex" 2>/dev/null; cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/${SMART_NAME}.eep" 2>/dev/null; echo -e "${GREEN}Готово: ${SMART_NAME}.hex${NC}"; else echo -e "${RED}ОШИБКА СБОРКИ${NC}"; fi; read -p "Enter..." ;;
         2) ~/esr_project/firmware_editor.sh ;;
         3) ~/esr_project/display_changer.sh ;;
@@ -99,6 +99,7 @@ echo "22) Проверить исходники прошивки (перед с�
         23)
             mapfile -t dirs < <(find /storage/emulated/0/Download/ESR_Project/firmware -maxdepth 1 -type d -name "ComponentTester-*" | sort)
             echo "Выберите папку:"
+        i=1; for d in "${dirs[@]}"; do v=${d##*/}; v=${v#ComponentTester-}; echo "  $i) $v"; i=$((i+1)); done ;;
             i=1; for d in "${dirs[@]}"; do v=${d##*/}; v=${v#ComponentTester-}; echo "  $i) $v"; i=$((i+1)); done
             read -p "Выбор: " n
             if [[ "$n" =~ ^[0-9]+$ ]] && [ $n -ge 1 ] && [ $n -le ${#dirs[@]} ]; then
