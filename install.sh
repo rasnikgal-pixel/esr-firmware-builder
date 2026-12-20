@@ -2,6 +2,8 @@
 # Автосборка ESR-прошивки: одна команда — всё ставит само (Termux + proot Debian + меню).
 # Вставь в Termux:  bash <(curl -fsSL https://raw.githubusercontent.com/rasnikgal-pixel/esr-firmware-builder/main/install.sh)
 set -e
+# step0: хранилище Android (нужно для записи hex/eep в /storage/emulated/0/Download). без этого шага сборка упадёт на записи в Download.
+if [ ! -w /storage/emulated/0/Download ]; then echo "Открой Termux -> Storage -> Все файлы, затем нажми Enter здесь."; read _; fi
 B=~/esr-firmware-builder
 P=~/esr_project
 echo "== 1/5 Termux: git/proot-distro/python =="
