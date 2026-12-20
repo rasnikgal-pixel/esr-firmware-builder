@@ -64,7 +64,6 @@ echo "22) Проверить исходники прошивки (перед с�
         21) ~/esr_project/update_sources.sh ;;
         22) ~/esr_project/check_sources.sh ;;
         1) echo -e "${GREEN}Сборка...${NC}"; run_in_debian "make"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART_NAME=$(~/esr_project/generate_name.sh); cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/${SMART_NAME}.hex" 2>/dev/null; cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/${SMART_NAME}.eep" 2>/dev/null; echo -e "${GREEN}Готово: ${SMART_NAME}.hex${NC}"; else echo -e "${RED}ОШИБКА СБОРКИ${NC}"; fi; read -p "Enter..." ;;
-        echo -e "${CYAN}Справка:${NC} hex = код прошивки (Flash), шить всегда (program.sh пункт 1); eep = калибровка/настройки (EEPROM), шить при смене версии или после калибровки (пункт 3)."
         2) ~/esr_project/firmware_editor.sh ;;
         3) ~/esr_project/display_changer.sh ;;
         4) ~/esr_project/program.sh ;;
@@ -109,4 +108,5 @@ echo "22) Проверить исходники прошивки (перед с�
         0) exit 0 ;;
         *) sleep 1 ;;
     esac
+        echo "Справка: hex = код прошивки (Flash), шить всегда (program.sh пункт 1); eep = калибровка/настройки (EEPROM), шить при смене версии или после калибровки (пункт 3)."
 done
