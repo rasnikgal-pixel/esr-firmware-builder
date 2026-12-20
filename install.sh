@@ -7,7 +7,7 @@ P=~/esr_project
 echo "== 1/5 Termux: git/proot-distro/python =="
 pkg update -y -q && pkg install -y -q git proot-distro python 2>/dev/null || pkg install -y git proot-distro python
 echo "== 2/5 Debian (для сборки прошивки) =="
-if ! proot-distro list 2>/dev/null | grep -q debian; then proot-distro install debian; fi
+if proot-distro login debian -- true 2>/dev/null; then :; else proot-distro install debian; fi
 proot-distro login debian -- sh -c 'sudo apt-get update -qq && sudo apt-get install -y -qq make gcc-avr avr-libc git wget unzip zip' || proot-distro login debian -- sh -c 'apt-get update -qq && apt-get install -y make gcc-avr avr-libc git wget unzip zip'
 echo "== 3/5 Репозиторий (скрипты приложения) =="
 if [ -d "$B" ]; then cd "$B" && git pull --rebase --autostash 2>/dev/null; else git clone https://github.com/rasnikgal-pixel/esr-firmware-builder.git "$B"; fi
