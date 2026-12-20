@@ -1,59 +1,23 @@
 #!/data/data/com.termux/files/usr/bin/bash
+# Автосборка ESR-прошивки: одна команда — всё ставит само (Termux + proot Debian + меню).
+# Вставь в Termux:  bash <(curl -fsSL https://raw.githubusercontent.com/rasnikgal-pixel/esr-firmware-builder/main/install.sh)
 set -e
-
-REPO="https://github.com/rasnikgal-pixel/esr-firmware-builder.git"
-INSTALL_DIR="$HOME/esr_project"
-SRC_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
-
-GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
-
-echo -e "${CYAN}=== ESR Firmware Builder: автоустановка ===${NC}"
+B=~/esr-firmware-builder
+P=~/esr_project
+echo "== 1/5 Termux: git/proot-distro/python =="
+pkg update -y -q && pkg install -y -q git proot-distro python 2>/dev/null || pkg install -y git proot-distro python
+echo "== 2/5 Debian (для сборки прошивки) =="
+if ! proot-distro list 2>/dev/null | grep -q debian; then proot-distro install debian; fi
+proot-distro login debian -- sh -c 'sudo apt-get update -qq && sudo apt-get install -y -qq make gcc-avr avr-libc git wget unzip zip' || proot-distro login debian -- sh -c 'apt-get update -qq && apt-get install -y make gcc-avr avr-libc git wget unzip zip'
+echo "== 3/5 Репозиторий (скрипты приложения) =="
+if [ -d "$B" ]; then cd "$B" && git pull --rebase --autostash 2>/dev/null; else git clone https://github.com/rasnikgal-pixel/esr-firmware-builder.git "$B"; fi
+echo "== 4/5 Рабочая копия приложения =="
+mkdir -p "$P"
+cp "$B/menu.sh" "$B/generate_name.sh" "$B/size_check.sh" "$B/check_sources.sh" "$P/" 2>/dev/null
+chmod +x "$P/"*.sh "$B/"*.sh 2>/dev/null
+echo "== 5/5 Проверка путей (Download для hex/eep) =="
+ls -d /storage/emulated/0/Download >/dev/null 2>&1 || echo "Внимание: /storage/emulated/0/Download не виден. Termux: Storage: Все файлы."
 echo ""
-
-# 1) proot-distro
-if ! command -v proot-distro &>/dev/null; then
-    echo -e "${YELLOW}Установка proot-distro...${NC}"
-    pkg install -y proot-distro
-fi
-
-# 2) Debian (проверяем через login, а не list)
-if ! proot-distro login debian -- true 2>/dev/null; then
-    echo -e "${YELLOW}Установка Debian...${NC}"
-    proot-distro install debian
-else
-    echo -e "${GREEN}✔ Debian уже установлен${NC}"
-fi
-
-# 3) Инструменты в Debian
-echo -e "${YELLOW}Установка avrdude, make, gcc-avr, avr-libc...${NC}"
-proot-distro login debian -- bash -c "apt update && apt install -y avrdude make gcc-avr avr-libc"
-
-# 4) Клонирование репозитория
-if [ -d "$INSTALL_DIR/.git" ]; then
-    echo -e "${YELLOW}Обновление репозитория...${NC}"
-    cd "$INSTALL_DIR" && git pull
-else
-    echo -e "${YELLOW}Клонирование репозитория...${NC}"
-    git clone "$REPO" "$INSTALL_DIR"
-fi
-
-# 5) Копирование исходников (только корневые .c/.h/Makefile, без дубликатов)
-echo -e "${YELLOW}Копирование исходников...${NC}"
-mkdir -p "$SRC_DIR"
-cp "$INSTALL_DIR"/sources/ComponentTester-1.58/*.c "$SRC_DIR"/ 2>/dev/null
-cp "$INSTALL_DIR"/sources/ComponentTester-1.58/*.h "$SRC_DIR"/ 2>/dev/null
-cp "$INSTALL_DIR"/sources/ComponentTester-1.58/Makefile "$SRC_DIR"/ 2>/dev/null
-cp "$INSTALL_DIR"/sources/ComponentTester-1.58/*.S "$SRC_DIR"/ 2>/dev/null
-cp -r "$INSTALL_DIR"/sources/ComponentTester-1.58/bitmaps "$SRC_DIR"/ 2>/dev/null
-cp -r "$INSTALL_DIR"/sources/ComponentTester-1.58/dep "$SRC_DIR"/ 2>/dev/null
-
-# 6) Права и автозапуск
-echo -e "${YELLOW}Настройка прав и автозапуска...${NC}"
-chmod +x "$INSTALL_DIR"/*.sh 2>/dev/null
-grep -q "esr_project/menu.sh" "$HOME/.bashrc" 2>/dev/null || echo '~/esr_project/menu.sh' >> "$HOME/.bashrc"
-
-# 7) Запуск
-echo ""
-echo -e "${GREEN}✔ Установка завершена. Запуск меню...${NC}"
-sleep 1
-bash "$INSTALL_DIR/menu.sh"
+echo "Готово. Запуск меню:"
+echo "  cd ~/esr_project && bash menu.sh"
+echo "Пункт 1 — сборка (в Debian), пункт 2 — прошивка (нужен USBasp)."
