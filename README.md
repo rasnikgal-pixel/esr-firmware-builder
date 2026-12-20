@@ -5,7 +5,7 @@
 
 Вставь в Termux и нажми Enter — поставится само (git/proot-distro/python в Termux, Debian + make/gcc-avr/avr-libc для сборки, скрипты меню в ~/esr_project):
 
-    bash <(curl -fsSL https://raw.githubusercontent.com/rasnikgal-pixel/esr-firmware-builder/b4aee4c/install.sh)
+    bash <(curl -fsSL https://raw.githubusercontent.com/rasnikgal-pixel/esr-firmware-builder/eaa7e7a613e272374135d5b754cc9e708a34cc11/install.sh)
 
 Ссылка на коммит (b4aee4c), не на main: raw по `main` кешируется CDN и может отдать старую версию; SHA-коммит — всегда точную.
 
