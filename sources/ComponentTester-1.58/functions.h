@@ -3,7 +3,7 @@
  *   global functions
  *
  *   (c) 2012-2025 by Markus Reschke
- *   based on code from Markus Frejek and Karl-Heinz Kübbeler
+ *   based on code from Markus Frejek and Karl-Heinz Kbbeler
  *
  * ************************************************************************ */
 
@@ -58,6 +58,10 @@
 
   #ifdef SW_CONTRAST
   extern void LCD_Contrast(uint8_t Contrast);
+#ifdef UI_INVERT
+  extern void LCD_Invert(uint8_t On);
+  extern void LCD_Cmd(uint8_t Cmd);
+#endif
   #endif
 
   #ifdef SW_SYMBOLS
@@ -470,6 +474,9 @@
   extern void MarkItem(uint8_t Item, uint8_t Selected);
 
   extern void AdjustmentMenu(uint8_t Mode);
+#ifdef UI_R_INPUT
+  extern uint8_t EditRValues(void);
+#endif
   extern uint8_t MainMenu(void);
 
 #endif

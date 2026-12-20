@@ -3,7 +3,7 @@
  *   main part
  *
  *   (c) 2012-2026 by Markus Reschke
- *   based on code from Markus Frejek and Karl-Heinz Kübbeler
+ *   based on code from Markus Frejek and Karl-Heinz Kbbeler
  *
  * ************************************************************************ */
 
@@ -273,7 +273,7 @@ void Show_ENormCodes(uint32_t Value, int8_t Scale, uint8_t ESeries, uint8_t Tole
    *  multiplier reference
    *  - R:   0 (10^0)   -> 1 Ohms
    *    C: -12 (10^-12) -> 1 pF
-   *    L:  -6 (10^-6)  -> 1 µH
+   *    L:  -6 (10^-6)  -> 1 H
    *  - ref_scale as function argument?
    *    scale = scale - ref_scale
    */
@@ -1312,7 +1312,7 @@ void Show_BJT(void)
    *  B   - Collector pin
    *  C   - Emitter pin
    *  U_1 - U_BE (mV) (not implemented yet)
-   *  U_3 - I_C/I_E (µA)
+   *  U_3 - I_C/I_E (A)
    *  F_1 - hFE
    *  F_2 - reverse hFE
    *  I_value/I_scale - I_CEO
@@ -1507,7 +1507,7 @@ void Show_BJT(void)
     /*
      *  V_BE is quite linear for a logarithmicly scaled I_b.
      *  So we may interpolate the V_f values of low and high test current
-     *  measurements for a virtual test current. Low test current is 10 µA
+     *  measurements for a virtual test current. Low test current is 10 A
      *  and high test current is 7 mA. That's a logarithmic scale of
      *  3 decades.
      */
@@ -1545,7 +1545,7 @@ void Show_BJT(void)
        *  for a virtual test current of about 0.1 mA.
        */
 
-      V_BE = Diode->V_f2 + Slope;       /* based on V_f for 10 µA */
+      V_BE = Diode->V_f2 + Slope;       /* based on V_f for 10 A */
     }
 
 
@@ -2021,7 +2021,7 @@ void Show_PUT(void)
    *  A   - Gate
    *  B   - Anode
    *  C   - Cathode
-   *  U_1 - V_f (mV)
+   *  U_1- V_f (mV)
    *  U_2 - V_T (mV)
    *
    *  Mapping for Semi structure:
@@ -2461,6 +2461,26 @@ void CheckBattery(void)
  *  main function
  */
 
+/* show battery charge % in top-right corner (ST7565R 128x64), refresh every 2 min */
+void ShowBatteryPercent(void)
+{
+  uint16_t mv = ReadU(TP_BAT);        /* mV at pack (divider 10k/3k3 + BAT_OFFSET handled by ReadU) */
+  uint8_t pct;
+  if (mv < 10800) pct = 0;            /* below 10.8 V -> MCU near brown-out (2.7 V on PC5) */
+  else pct = (mv - 10800) * 100 / 1800;   /* 10.8..12.6 V -> 0..100 % */
+  if (pct > 100) pct = 100;
+#ifdef UI_BAT_PCT_STEP_10
+  pct = (uint8_t)((pct + 5) / 10) * 10;   /* 100/90/80/.../0 */
+#endif
+  char buf[5];
+  buf[0] = '0' + (pct / 10);
+  buf[1] = '0' + (pct % 10);
+  buf[2] = '%';
+  buf[3] = 0;
+  LCD_CharPos(19, 1);                 /* right top: col 19 (x=108), line 1 (page 0) */
+  Display_EEString((const unsigned char*)buf);
+}
+
 int main(void)
 {
   uint8_t           Test;          /* test value */
@@ -2628,6 +2648,9 @@ int main(void)
 
     while (Key == 0)               /* loop until we got a type */
     {
+  static uint32_t bat_ms = 0;          /* 2-min battery refresh timer */
+  bat_ms += 20;                         /* 20 ms per loop tick */
+  if (bat_ms >= 120000) { bat_ms = 0; ShowBatteryPercent(); }  /* refresh % every 2 min */
       MilliSleep(20);                        /* wait 20ms */
 
       if (!(BUTTON_PIN & (1 << TEST_BUTTON)))   /* button still pressed */
@@ -2760,9 +2783,22 @@ int main(void)
     ManageAdjustmentStorage(STORAGE_LOAD, 1);
   }
 
+#ifdef UI_INVERT
+/* common LCD_Invert: ST7565R hardware flip; other drivers no-op (symbol always present) */
+void LCD_Invert(uint8_t On) {
+#ifdef LCD_ST7565R
+  LCD_Cmd(On ? 0xA7 : 0xA6);
+#else
+  (void)On;  /* no hardware invert on this driver */
+#endif
+}
+#endif
   /* set extra stuff */
   #ifdef SW_CONTRAST
   LCD_Contrast(NV.Contrast);            /* set LCD contrast */
+#ifdef UI_INVERT
+  if (NV.Invert) LCD_Invert(1);      /* apply invert at startup */
+#endif
   #endif
 
 
@@ -2776,11 +2812,23 @@ int main(void)
 
   #ifdef UI_CENTER_ALIGN
     Display_CenterLine(2);                   /* center block: 2 lines */
+#ifdef UI_SPLASH_4PDA
+    Display_EEString_Center(Splash_str);   /* display: ESR METR T4 - 4PDA */
+    Display_EEString_Center(Version_str);  /* display: V 1.58 */
+#ifdef UI_SPLASH_4PDA
+    Display_EEString_Center(Year_str);     /* display: 2017 */
+#endif
+#endif
     Display_EEString_Center(Tester_str);     /* display: Component Tester */
     Display_NL_EEString_Center(Version_str); /* display firmware version */
   #else
-    Display_EEString(Tester_str);       /* display: Component Tester */
-    Display_NL_EEString(Version_str);   /* display firmware version */
+#ifdef UI_SPLASH_4PDA
+    Display_EEString(Splash_str);     /* display: ESR METR T4 - 4PDA */
+    Display_NL_EEString(Version_str); /* display: V version */
+    Display_NL_EEString(Year_str);    /* display: 2017 */
+#endif
+    Display_EEString(Tester_str);     /* display: Component Tester */
+    Display_NL_EEString(Version_str); /* display firmware version */
   #endif
 
   #ifdef SW_DISPLAY_ID
