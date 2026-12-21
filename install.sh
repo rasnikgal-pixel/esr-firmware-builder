@@ -15,11 +15,14 @@ echo "== 3/5 Репозиторий (скрипты приложения) =="
 if [ -d "$B" ]; then cd "$B" && git pull --rebase --autostash 2>/dev/null; else git clone https://github.com/rasnikgal-pixel/esr-firmware-builder.git "$B"; fi
 echo "== 4/5 Рабочая копия приложения =="
 mkdir -p "$P"
+echo "3.2" > "$P/version.txt"
 cp "$B/menu.sh" "$B/generate_name.sh" "$B/size_check.sh" "$B/check_sources.sh" "$P/" 2>/dev/null
 chmod +x "$P/"*.sh "$B/"*.sh 2>/dev/null
 echo "== 5/5 Проверка путей (Download для hex/eep) =="
-ls -d /storage/emulated/0/Download >/dev/null 2>&1 || echo "Внимание: /storage/emulated/0/Download не виден. Termux: Storage: Все файлы."
-echo ""
-echo "Готово. Запуск меню:"
-echo "  cd ~/esr_project && bash menu.sh"
-echo "Пункт 1 — сборка (в Debian), пункт 2 — прошивка (нужен USBasp)."
+
+echo "== 6/6 Автозапуск меню при входе в Termux =="
+touch ~/.bashrc
+grep -q 'esr-firmware-builder/menu.sh' ~/.bashrc 2>/dev/null || echo 'bash ~/esr-firmware-builder/menu.sh' >> ~/.bashrc
+echo "Перезапускаю Termux..."
+am start --user 0 -n com.termux/.TermuxActivity >/dev/null 2>&1
+exit 0

@@ -15,7 +15,7 @@ while true; do
     [ -z "$FW_VER" ] && FW_VER="?"
     echo -e "${YELLOW}=========================================${NC}"
     echo -e "${YELLOW}   ESR Firmware Builder  v${VERSION}${NC}"
-    prog=$(detect_programmer)
+    prog=$(cat "$HOME/esr_project/programmer.txt" 2>/dev/null)
     echo -e "   Прошивка: ${GREEN}${FW_VER}${NC}  (${DL_DIR##*/})"
     PROG_SHOW=$(cat "$HOME/esr_project/programmer.txt" 2>/dev/null); [ -z "$PROG_SHOW" ] && PROG_SHOW="не выбран (автодетект)"; echo -e "   Программатор: ${GREEN}${PROG_SHOW}${NC}"
     echo -e "${YELLOW}=========================================${NC}"
