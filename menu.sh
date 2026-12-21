@@ -33,6 +33,7 @@ while true; do
     prog=$(detect_programmer)
     echo -e "   Программатор: ${CYAN}${prog}${NC}"
     echo -e "   Прошивка: ${GREEN}${FW_VER}${NC}  (${DL_DIR##*/})"
+    PROG_SHOW=$(cat "$HOME/esr_project/programmer.txt" 2>/dev/null); [ -z "$PROG_SHOW" ] && PROG_SHOW="не выбран (автодетект)"; echo -e "   Программатор: ${GREEN}${PROG_SHOW}${NC}"
     echo -e "${YELLOW}=========================================${NC}"
     echo "1) Собрать прошивку (из Download) -> Download"
     echo "2) РЕДАКТОР ПРОШИВКИ (язык, частота, опции)"
@@ -110,3 +111,8 @@ echo "22) Проверить исходники прошивки (перед с�
     esac
         echo "Справка: hex = код прошивки (Flash), шить всегда (program.sh пункт 1); eep = калибровка/настройки (EEPROM), шить при смене версии или после калибровки (пункт 3)."
 done
+# --- esr-firmware-builder: programmer choice + firmware-dir prompt at launch (A+B) ---
+read -p "Firmware dir [/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58]: " D; D=${D:-/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58}; [ -f "$D/Makefile" ] || { echo "no Makefile in $D"; exit 1; }
+read -p "Programmer [usbasp]: " P; P=${P:-usbasp}; case "$P" in usbasp|avrispmkII|stk500v1|buspirate|stk500v2|arduino|wiring) ;; *) echo "unknown programmer $P"; exit 1;; esac
+cd "$D"
+make PROGRAMMER="$P" upload
