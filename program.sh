@@ -5,6 +5,37 @@ LOG_FILE="$HOME/esr_project/logs/programmer.log"
 mkdir -p "$HOME/esr_project/logs"
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') | $1" >> "$LOG_FILE"; }
 
+load_programmer() {
+    [ -f "$HOME/esr_project/programmer.txt" ] && cat "$HOME/esr_project/programmer.txt"
+}
+resolve_programmer() {
+    local saved; saved=$(load_programmer)
+    case "$saved" in
+        usbasp|avrispmkII|usbtiny|stk500v2|avr109|arduino|serialupdi) echo "$saved"; return 0 ;;
+        clear|"") : ;;
+        *) echo "Сохранённый программатор '$saved' не из списка, сброс" >&2; rm -f "$HOME/esr_project/programmer.txt" ;;
+    esac
+    local P="" n=""
+echo "Выберите программатор:"
+echo "  1) usbasp"
+echo "  2) avrispmkII"
+echo "  3) usbtiny"
+echo "  4) stk500v2"
+echo "  5) avr109"
+echo "  6) arduino"
+echo "  7) serialupdi"
+read -p "Номер (0=отмена): " n
+case "$n" in
+    1) P="usbasp" ;; 2) P="avrispmkII" ;; 3) P="usbtiny" ;;
+    4) P="stk500v2" ;; 5) P="avr109" ;; 6) P="arduino" ;;
+    7) P="serialupdi" ;;
+    0|"") echo "Отмена"; read -p "Enter..."; continue ;;
+    *) echo -e "${RED}Неверный номер${NC}"; read -p "Enter..."; continue ;;
+esac
+    echo "$P" > "$HOME/esr_project/programmer.txt"
+    echo "Сохранён программатор: $P" >&2
+    echo "$P"
+}
 detect_programmer() {
     local candidates=("usbasp" "avrispmkII" "stk500v2" "arduino" "usbtiny")
     for c in "${candidates[@]}"; do
@@ -61,6 +92,11 @@ select_file() {
 echo -e "${CYAN}=== Прошивка тестера (USBasp) ===${NC}"
 echo ""
 
+<<<<<<< Updated upstream
+=======
+SAVED_P=$(resolve_programmer) || { read -p "Enter..."; exit 1; }
+echo -e "${GREEN}✔ Программатор: $SAVED_P${NC}"
+>>>>>>> Stashed changes
 echo -e "${CYAN}Что прошивать?${NC}"
 echo "  1) Только Flash (.hex)"
 echo "  2) Только EEPROM (.eep)"
@@ -88,6 +124,7 @@ esac
 # 3) Только теперь проверка программатора
 echo ""
 p=$(detect_programmer)
+[ -n "$SAVED_P" ] && p="$SAVED_P"
 if [ "$p" == "не найден" ]; then
     echo -e "${RED}✘ Программатор не найден. Проверь USBasp/кабель.${NC}"
     read -p "Enter..."

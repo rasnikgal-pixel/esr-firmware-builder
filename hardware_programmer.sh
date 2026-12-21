@@ -114,6 +114,7 @@ while true; do
     echo "7) Показать текущие fuse-биты"
     echo "8) Показать список hex/eep в Download"
     echo "9) Лог операций"
+    echo "10) Выбрать/изменить программатор"
     echo "0) Назад"
     echo -n "Выберите действие: "
     read c
@@ -188,6 +189,28 @@ while true; do
             clear
             echo -e "${CYAN}=== Лог операций ===${NC}"
             tail -n 30 "$LOG_FILE" 2>/dev/null || echo "Лог пуст"
+            read -p "Enter..." ;;
+        10)
+            echo ""
+            echo -e "${CYAN}Текущий программатор: ${NC}$(cat "$HOME/esr_project/programmer.txt" 2>/dev/null || echo "не выбран (автодетект)")"
+echo "Выберите программатор:"
+echo "  1) usbasp"
+echo "  2) avrispmkII"
+echo "  3) usbtiny"
+echo "  4) stk500v2"
+echo "  5) avr109"
+echo "  6) arduino"
+echo "  7) serialupdi"
+read -p "Номер (0=отмена): " n
+case "$n" in
+    1) P="usbasp" ;; 2) P="avrispmkII" ;; 3) P="usbtiny" ;;
+    4) P="stk500v2" ;; 5) P="avr109" ;; 6) P="arduino" ;;
+    7) P="serialupdi" ;;
+    0|"") echo "Отмена"; read -p "Enter..."; continue ;;
+    *) echo -e "${RED}Неверный номер${NC}"; read -p "Enter..."; continue ;;
+esac
+            echo "$P" > "$HOME/esr_project/programmer.txt"
+            echo -e "${GREEN}✔ Сохранён программатор: $P${NC}"
             read -p "Enter..." ;;
         *) sleep 1 ;;
     esac

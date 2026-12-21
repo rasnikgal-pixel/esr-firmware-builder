@@ -229,11 +229,11 @@ build_firmware() {
 }
 
 source ~/esr_project/help_main.sh
-src_count=$(ls -d "$HOME/esr_project/firmware"/ComponentTester-* 2>/dev/null | wc -l)
-if [ "$src_count" -eq 1 ]; then BASE_DIR=$(ls -d "$HOME/esr_project/firmware"/ComponentTester-* 2>/dev/null | head -n 1); echo "Папка исходников: $BASE_DIR"
+src_count=$(ls -d "/storage/emulated/0/Download/ESR_Project/firmware"/ComponentTester-* 2>/dev/null | wc -l)
+if [ "$src_count" -eq 1 ]; then BASE_DIR=$(ls -d "/storage/emulated/0/Download/ESR_Project/firmware"/ComponentTester-* 2>/dev/null | head -n 1); echo "Папка исходников: $BASE_DIR"
 else
-  echo "Выберите папку исходников прошивки:"; i=1; ls -d "$HOME/esr_project/firmware"/ComponentTester-* 2>/dev/null | sort | while read d; do echo "  $i) $d"; i=$((i+1)); done
-  read -p "Ваш выбор: " c; sel=$(ls -d "$HOME/esr_project/firmware"/ComponentTester-* 2>/dev/null | sort | sed -n "${c}p"); [ -n "$sel" ] && BASE_DIR="$sel"
+  echo "Выберите папку исходников прошивки:"; i=1; ls -d "/storage/emulated/0/Download/ESR_Project/firmware"/ComponentTester-* 2>/dev/null | sort | while read d; do echo "  $i) $d"; i=$((i+1)); done
+  read -p "Ваш выбор: " c; sel=$(ls -d "/storage/emulated/0/Download/ESR_Project/firmware"/ComponentTester-* 2>/dev/null | sort | sed -n "${c}p"); [ -n "$sel" ] && BASE_DIR="$sel"
 fi
 
 while true; do
