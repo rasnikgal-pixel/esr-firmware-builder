@@ -94,6 +94,7 @@ echo "22) Проверить исходники прошивки (перед с�
         24)
             echo -e "${CYAN}Обновление с GitHub...${NC}"
             cd ~/esr_project && git fetch origin && git reset --hard origin/main && git pull --rebase 2>&1 | tail -5
+            cd /data/data/com.termux/files/home/esr-firmware-builder && git fetch origin && git reset --hard origin/main 2>&1 | tail -5
             echo -e "${GREEN}✔ Обновлено до последней версии с GitHub${NC}"
             read -p "Enter..." ;;
         0) exit 0 ;;
