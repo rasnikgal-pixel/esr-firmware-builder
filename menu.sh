@@ -47,6 +47,7 @@ while true; do
 echo "21) Обновить исходники прошивки (заменить все файлы)"
 echo "22) Проверить исходники прошивки (перед сборкой)"
     echo "23) Выбрать папку прошивки (${DL_DIR##*/})"
+    echo "24) Обновить с GitHub (принудительно)"
     echo "0) Выйти из приложения"
     echo -n "Выберите действие: "
     read choice
@@ -95,6 +96,11 @@ echo "22) Проверить исходники прошивки (перед с�
                 echo "Выбрано: ${dirs[$((n-1))]##*/}"
             fi
             sleep 1 ;;
+        24)
+            echo -e "${CYAN}Обновление с GitHub...${NC}"
+            cd ~/esr_project && git fetch origin && git reset --hard origin/main && git pull --rebase 2>&1 | tail -5
+            echo -e "${GREEN}✔ Обновлено до последней версии с GitHub${NC}"
+            read -p "Enter..." ;;
         0) exit 0 ;;
 =======
     echo -e "${YELLOW}   Управление прошивкой ESR-тестера       ${NC}"
