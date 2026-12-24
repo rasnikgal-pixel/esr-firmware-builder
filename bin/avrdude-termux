@@ -1,0 +1,6 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# termux-usb -e вызывает: avrdude-termux <fd> <device_path>
+export TERMUX_USB_FD="$1"
+shift
+shift
+exec "$HOME/termux-avrdude/avrdude/build_linux/src/avrdude" $AVRDUDE_ARGS

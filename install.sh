@@ -1,28 +1,82 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Автосборка ESR-прошивки: одна команда — всё ставит само (Termux + proot Debian + меню).
-# Вставь в Termux:  bash <(curl -fsSL https://raw.githubusercontent.com/rasnikgal-pixel/esr-firmware-builder/main/install.sh)
+# ESR Firmware Builder v3.3 — полная автоматическая установка
+# Вставь в Termux: bash <(curl -fsSL https://raw.githubusercontent.com/rasnikgal-pixel/esr-firmware-builder/main/install.sh)
 set -e
-# step0: хранилище Android (нужно для записи hex/eep в /storage/emulated/0/Download). без этого шага сборка упадёт на записи в Download.
-if [ ! -w /storage/emulated/0/Download ]; then echo "Открой Termux -> Storage -> Все файлы, затем нажми Enter здесь."; read _; fi
+
 B=~/esr-firmware-builder
 P=~/esr_project
-echo "== 1/5 Termux: git/proot-distro/python =="
-pkg update -y -q && pkg install -y -q git proot-distro python 2>/dev/null || pkg install -y git proot-distro python
-echo "== 2/5 Debian (для сборки прошивки) =="
-if proot-distro login debian -- true 2>/dev/null; then :; else proot-distro install debian; fi
-proot-distro login debian -- sh -c 'sudo apt-get update -qq && sudo apt-get install -y -qq make gcc-avr avr-libc git wget unzip zip' || proot-distro login debian -- sh -c 'apt-get update -qq && apt-get install -y make gcc-avr avr-libc git wget unzip zip'
-echo "== 3/5 Репозиторий (скрипты приложения) =="
-if [ -d "$B" ]; then cd "$B" && git pull --rebase --autostash 2>/dev/null; else git clone https://github.com/rasnikgal-pixel/esr-firmware-builder.git "$B"; fi
-echo "== 4/5 Рабочая копия приложения =="
-mkdir -p "$P"
-echo "3.2" > "$P/version.txt"
-cp "$B/menu.sh" "$B/generate_name.sh" "$B/size_check.sh" "$B/check_sources.sh" "$P/" 2>/dev/null
-chmod +x "$P/"*.sh "$B/"*.sh 2>/dev/null
-echo "== 5/5 Проверка путей (Download для hex/eep) =="
+AVR=~/termux-avrdude/avrdude/build_linux/src
 
-echo "== 6/6 Автозапуск меню при входе в Termux =="
+echo "========================================="
+echo "  ESR Firmware Builder v3.3 — установка"
+echo "========================================="
+
+# 0. Проверка хранилища (без ожидания Enter)
+if [ ! -w /storage/emulated/0/Download ]; then
+    echo "⚠ Нет доступа к /storage/emulated/0/Download."
+    echo "  Открой Termux -> Storage -> Все файлы (разреши доступ)."
+fi
+
+# 1. Пакеты Termux (с -y, без вопросов)
+echo "== 1/8 Termux: пакеты =="
+pkg update -y -q 2>/dev/null || true
+pkg install -y git proot-distro python termux-api cmake clang make libusb pkg-config libelf autoconf automake libtool flex bison libreadline libarchive 2>/dev/null || true
+
+# 2. Debian + AVR toolchain (без вопросов)
+echo "== 2/8 Debian + avr-gcc =="
+if ! proot-distro login debian -- true 2>/dev/null; then
+    proot-distro install debian
+fi
+proot-distro login debian -- sh -c 'DEBIAN_FRONTEND=noninteractive apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq make gcc-avr avr-libc git wget unzip zip' 2>/dev/null || \
+proot-distro login debian -- sh -c 'sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq make gcc-avr avr-libc git wget unzip zip'
+
+# 3. Termux:API — только инструкция, установка вручную
+echo "== 3/8 Termux:API =="
+echo "Приложение Termux:API нужно установить вручную (один раз):"
+echo "  1. Откройте F-Droid или браузер"
+echo "  2. Перейдите на https://f-droid.org/packages/com.termux.api"
+echo "  3. Скачайте и установите APK (нажмите «Установить»)"
+echo "  4. Вернитесь в Termux и нажмите Enter"
+echo ""
+echo "Без Termux:API команда termux-usb не будет работать."
+read -p "Нажмите Enter после установки Termux:API..."
+
+# 4. Репозиторий
+echo "== 4/8 Репозиторий =="
+if [ -d "$B" ]; then
+    cd "$B" && git pull --rebase --autostash 2>/dev/null || true
+else
+    git clone https://github.com/rasnikgal-pixel/esr-firmware-builder.git "$B"
+fi
+
+# 5. avrdude (бинарник + конфиг + обёртки)
+echo "== 5/8 avrdude =="
+mkdir -p "$AVR" ~/.local/bin ~/termux-avrdude/avrdude/build_linux/src
+[ -f "$B/bin/avrdude" ] && cp "$B/bin/avrdude" "$AVR/avrdude" && chmod +x "$AVR/avrdude" && echo "✔ avrdude"
+[ -f "$B/conf/avrdude.conf" ] && cp "$B/conf/avrdude.conf" "$AVR/avrdude.conf" && echo "✔ avrdude.conf"
+[ -f "$B/bin/avrdude-usb" ] && cp "$B/bin/avrdude-usb" ~/.local/bin/avrdude-usb && chmod +x ~/.local/bin/avrdude-usb && echo "✔ avrdude-usb"
+[ -f "$B/bin/avrdude-termux" ] && cp "$B/bin/avrdude-termux" ~/.local/bin/avrdude-termux && chmod +x ~/.local/bin/avrdude-termux && echo "✔ avrdude-termux"
+
+# 6. Рабочая копия проекта
+echo "== 6/8 esr_project =="
+mkdir -p "$P"
+cp "$B"/*.sh "$P/" 2>/dev/null || true
+cp "$B"/*.py "$P/" 2>/dev/null || true
+cp "$B"/config.h "$B"/functions.h "$B"/variables.h "$B"/main.c "$B"/user.c "$B"/var_english.h "$B"/README.md "$P/" 2>/dev/null || true
+echo "3.3" > "$P/version.txt"
+echo "usbasp" > "$P/programmer.txt"
+chmod +x "$P"/*.sh "$B"/*.sh 2>/dev/null || true
+
+# 7. Автозапуск
+echo "== 7/8 Автозапуск =="
 touch ~/.bashrc
-grep -q 'esr-firmware-builder/menu.sh' ~/.bashrc 2>/dev/null || echo 'bash ~/esr-firmware-builder/menu.sh' >> ~/.bashrc
-echo "Перезапускаю Termux..."
-am start --user 0 -n com.termux/.TermuxActivity >/dev/null 2>&1
+if ! grep -q 'esr_project/menu.sh' ~/.bashrc 2>/dev/null; then
+    echo 'bash ~/esr_project/menu.sh' >> ~/.bashrc
+    echo "✔ Автозапуск добавлен"
+fi
+
+# 8. Перезапуск
+echo "== 8/8 Перезапуск Termux =="
+sleep 1
+am start --user 0 -n com.termux/.TermuxActivity >/dev/null 2>&1 || true
 exit 0

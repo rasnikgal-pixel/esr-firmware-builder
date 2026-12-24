@@ -1,0 +1,14 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Упрощённый вызов avrdude через USBasp в Termux
+# Если USB_DEV уже передан в окружении — используем его, иначе ищем
+
+if [ -z "$USB_DEV" ]; then
+    USB_DEV=$(termux-usb -l 2>/dev/null | grep -oE '/dev/bus/usb/[0-9]+/[0-9]+' | head -1)
+fi
+if [ -z "$USB_DEV" ]; then
+    echo "USBasp не найден. Подключите программатор." >&2
+    exit 1
+fi
+
+export AVRDUDE_ARGS="$@"
+termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
