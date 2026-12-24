@@ -47,15 +47,18 @@ echo ""
 
 
 detect_programmer() {
-    local candidates=("usbasp" "avrispmkII" "stk500v2" "arduino" "usbtiny")
-    for c in "${candidates[@]}"; do
-        if command -v avrdude &>/dev/null; then
-            local out=$(avrdude -c "$c" -p m328p 2>&1)
-            if echo "$out" | grep -qi "Device signature"; then
-                echo "$c"; return 0
-            fi
+    if [ -n "$AUTO_PROG" ]; then
+        echo "$AUTO_PROG"
+        return 0
+    fi
+    if [ -n "$USB_DEV" ]; then
+        local out
+        out=$(AVRDUDE_ARGS="-c usbasp -p m328p -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
+        if echo "$out" | grep -qi "Device signature"; then
+            echo "usbasp"
+            return 0
         fi
-    done
+    fi
     echo "не найден"
     return 1
 }
@@ -102,43 +105,46 @@ select_file() {
 check_chip() {
     local prog="$1"
     echo -e "${YELLOW}Проверка чипа ($prog)...${NC}"
-    avrdude -c "$prog" -p m328p 2>&1 | grep -E "Device signature|Device ID|Found|error" | head -n 5
+    local out
+    out=$(AVRDUDE_ARGS="-c $prog -p m328p -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
+    echo "$out" | grep -E "Device signature|Device ID|Found|error" | head -n 5
+    if ! echo "$out" | grep -qi "Device signature"; then
+        echo -e "${RED}✘ Не удалось прочитать сигнатуру. Проверьте USBasp/кабель/разрешение.${NC}"
+    fi
 }
 
 program_flash() {
     local prog="$1"; local file="$2"
     echo -e "${YELLOW}Прошивка Flash: $(basename "$file")${NC}"
-    avrdude -c "$prog" -p m328p -U flash:w:"$file":a
+    AVRDUDE_ARGS="-c $prog -p m328p -U flash:w:$file:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "program_flash $file via $prog"
 }
 
 program_eeprom() {
     local prog="$1"; local file="$2"
     echo -e "${YELLOW}Прошивка EEPROM: $(basename "$file")${NC}"
-    avrdude -c "$prog" -p m328p -U eeprom:w:"$file":a
+    AVRDUDE_ARGS="-c $prog -p m328p -U eeprom:w:$file:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "program_eeprom $file via $prog"
 }
 
 program_both() {
     local prog="$1"; local hex="$2"; local eep="$3"
     echo -e "${YELLOW}Прошивка Flash + EEPROM${NC}"
-    avrdude -c "$prog" -p m328p \
-        -U flash:w:"$hex":a \
-        -U eeprom:w:"$eep":a
+    AVRDUDE_ARGS="-c $prog -p m328p -U flash:w:$hex:a -U eeprom:w:$eep:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "program_both $hex $eep via $prog"
 }
 
 read_flash() {
     local prog="$1"; local out="$2"
     echo -e "${YELLOW}Чтение Flash → $(basename "$out")${NC}"
-    avrdude -c "$prog" -p m328p -U flash:r:"$out":i
+    AVRDUDE_ARGS="-c $prog -p m328p -U flash:r:$out:i" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "read_flash $out via $prog"
 }
 
 check_fuses() {
     local prog="$1"
     echo -e "${YELLOW}Fuse-биты (текущие):${NC}"
-    avrdude -c "$prog" -p m328p -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h 2>&1 | grep -E "^0x|lfuse|hfuse|efuse"
+    AVRDUDE_ARGS="-c $prog -p m328p -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1 | grep -E "^0x|lfuse|hfuse|efuse"
 }
 
 while true; do
