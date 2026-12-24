@@ -287,7 +287,6 @@ while true; do
                     5) toggle_define "SW_ESR" "ESR";;
                     6) toggle_define "SW_OLD_ESR" "Старая ESR";;
                     7) toggle_define "HW_ZENER" "Стабилитроны";;
-                    8) toggle_define "SW_SELFTEST" "Калибровка";;
                     9) toggle_define "SW_PWM_SIMPLE" "ШИМ";;
                     10) toggle_define "SW_INDUCTOR" "Индуктивность";;
                     11) toggle_define "SW_IR_RECEIVER" "IR-приёмник";;
@@ -385,7 +384,6 @@ while true; do
         5) toggle_define "SW_ESR" "ESR"; sleep 1 ;;
         6) toggle_define "SW_OLD_ESR" "Старая ESR"; sleep 1 ;;
         7) toggle_define "HW_ZENER" "Стабилитроны"; sleep 1 ;;
-        8) toggle_define "SW_SELFTEST" "Калибровка"; sleep 1 ;;
         9) toggle_define "SW_PWM_SIMPLE" "ШИМ"; sleep 1 ;;
         10) toggle_define "SW_INDUCTOR" "Индуктивность"; sleep 1 ;;
         11) toggle_define "SW_IR_RECEIVER" "IR-приёмник"; sleep 1 ;;
@@ -421,6 +419,18 @@ while true; do
                 4) mass_toggle "disable_all"; sleep 3 ;;
                 0) ;;
             esac ;;
+        8)
+            toggle_define "SW_SELFTEST" "Калибровка"
+            ;;
+        8)
+            toggle_define "SW_SELFTEST" "Калибровка"
+            ;;
+        8)
+            toggle_define "SW_SELFTEST" "Калибровка"
+            ;;
+        8)
+            toggle_define "SW_SELFTEST" "Калибровка"
+            ;;
         0) break ;;
         *) sleep 1 ;;
     esac
