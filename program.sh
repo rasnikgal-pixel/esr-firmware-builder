@@ -56,7 +56,7 @@ detect_programmer() {
     local candidates=("usbasp" "avrispmkII" "stk500v2" "arduino" "usbtiny")
     for c in "${candidates[@]}"; do
         if command -v avrdude &>/dev/null; then
-            local out=$(avrdude -c "$c" -p m328p 2>&1)
+            local out=$(AVRDUDE_ARGS="-c $c -p m328p -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
             if echo "$out" | grep -qi "Device signature"; then
                 echo "$c"; return 0
             fi
