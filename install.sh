@@ -17,8 +17,9 @@ fi
 
 echo "== 1/8 Termux: пакеты =="
 echo "deb https://packages-cf.termux.dev/apt/termux-main stable main" > $PREFIX/etc/apt/sources.list
-pkg update -y
-pkg install -y openssl python git proot-distro termux-api cmake clang make libusb pkg-config libelf autoconf automake libtool flex bison readline libarchive
+export TERMUX_PKG_NO_MIRROR_SELECT=1
+apt update -y
+apt install -y openssl python git proot-distro termux-api cmake clang make libusb pkg-config libelf autoconf automake libtool flex bison readline libarchive
 
 echo "== 2/8 Debian + avr-gcc =="
 if ! proot-distro login debian -- true 2>/dev/null; then
