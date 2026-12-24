@@ -150,13 +150,13 @@ echo ""
 # 4) Прошивка
 echo -e "${YELLOW}Прошивка...${NC}"
 if [ -n "$HEX_FILE" ] && [ -n "$EEP_FILE" ]; then
-    avrdude -c "$p" -p m328p -U flash:w:"$HEX_FILE":a -U eeprom:w:"$EEP_FILE":a
+    AVRDUDE_ARGS="-c $p -p m328p -U flash:w:$HEX_FILE:a -U eeprom:w:$EEP_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "program_both $HEX_FILE $EEP_FILE via $p"
 elif [ -n "$HEX_FILE" ]; then
-    avrdude -c "$p" -p m328p -U flash:w:"$HEX_FILE":a
+    AVRDUDE_ARGS="-c $p -p m328p -U flash:w:$HEX_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "program_flash $HEX_FILE via $p"
 else
-    avrdude -c "$p" -p m328p -U eeprom:w:"$EEP_FILE":a
+    AVRDUDE_ARGS="-c $p -p m328p -U eeprom:w:$EEP_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "program_eeprom $EEP_FILE via $p"
 fi
 
