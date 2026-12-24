@@ -16,8 +16,9 @@ if [ ! -w /storage/emulated/0/Download ]; then
 fi
 
 echo "== 1/8 Termux: пакеты =="
-pkg update -y -q 2>/dev/null || true
-pkg install -y git proot-distro python termux-api cmake clang make libusb pkg-config libelf autoconf automake libtool flex bison readline libarchive 2>/dev/null || true
+echo "deb https://packages-cf.termux.dev/apt/termux-main stable main" > $PREFIX/etc/apt/sources.list
+pkg update -y
+pkg install -y openssl python git proot-distro termux-api cmake clang make libusb pkg-config libelf autoconf automake libtool flex bison readline libarchive
 
 echo "== 2/8 Debian + avr-gcc =="
 if ! proot-distro login debian -- true 2>/dev/null; then
