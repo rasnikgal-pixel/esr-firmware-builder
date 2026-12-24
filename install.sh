@@ -17,7 +17,7 @@ fi
 
 echo "== 1/8 Termux: пакеты =="
 pkg update -y -q 2>/dev/null || true
-pkg install -y git proot-distro python termux-api cmake clang make libusb pkg-config libelf autoconf automake libtool flex bison libreadline libarchive 2>/dev/null || true
+pkg install -y git proot-distro python termux-api cmake clang make libusb pkg-config libelf autoconf automake libtool flex bison readline libarchive 2>/dev/null || true
 
 echo "== 2/8 Debian + avr-gcc =="
 if ! proot-distro login debian -- true 2>/dev/null; then
