@@ -4,6 +4,34 @@ VERSION=$(cat ~/esr_project/version.txt 2>/dev/null || echo "1.0")
 DL_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
 OUT_DIR="/storage/emulated/0/Download"
 BACKUP_DIR="/data/data/com.termux/files/home/esr_project/backups"
+# --- Автопроверка USBasp при запуске ---
+USB_DEV=$(termux-usb -l 2>/dev/null | grep -oE '/dev/bus/usb/[0-9]+/[0-9]+' | head -1)
+export USB_DEV
+if [ -z "$USB_DEV" ]; then
+    echo -e "${YELLOW}⚠ USBasp не обнаружен. Подключите программатор через OTG.${NC}"
+    sleep 2
+else
+    _out=$(AVRDUDE_ARGS="-c usbasp -p m328p -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
+    if echo "$_out" | grep -qi "Device signature"; then
+        echo -e "${GREEN}✔ USBasp готов: $USB_DEV${NC}"
+        sleep 1
+    else
+        echo -e "${YELLOW}⚠ USBasp найден ($USB_DEV), но нет доступа.${NC}"
+        echo -e "${YELLOW}  Сейчас появится окно Android — нажмите «Разрешить».${NC}"
+        termux-usb -r "$USB_DEV" >/dev/null 2>&1
+        sleep 3
+        _out=$(AVRDUDE_ARGS="-c usbasp -p m328p -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
+        if echo "$_out" | grep -qi "Device signature"; then
+            echo -e "${GREEN}✔ USBasp готов: $USB_DEV${NC}"
+            sleep 1
+        else
+            echo -e "${RED}✘ Разрешение не выдано. Выполните вручную: termux-usb -r $USB_DEV${NC}"
+            sleep 3
+        fi
+    fi
+fi
+echo ""
+
 
 # Теперь сборка идёт прямо из Download
 run_in_debian() { proot-distro login debian -- bash -c "cd \"$DL_DIR\" && $1"; }
@@ -18,6 +46,7 @@ while true; do
     prog=$(cat "$HOME/esr_project/programmer.txt" 2>/dev/null)
     echo -e "   Прошивка: ${GREEN}${FW_VER}${NC}  (${DL_DIR##*/})"
     PROG_SHOW=$(cat "$HOME/esr_project/programmer.txt" 2>/dev/null); [ -z "$PROG_SHOW" ] && PROG_SHOW="не выбран (автодетект)"; echo -e "   Программатор: ${GREEN}${PROG_SHOW}${NC}"
+    if [ -n "$USB_DEV" ]; then echo -e "   USBasp: ${GREEN}готов ($USB_DEV)${NC}"; else echo -e "   USBasp: ${RED}не найден${NC}"; fi
     echo -e "${YELLOW}=========================================${NC}"
     echo "1) Собрать прошивку (из Download) -> Download"
     echo "2) РЕДАКТОР ПРОШИВКИ (язык, частота, опции)"

@@ -4,36 +4,53 @@ OUT_DIR="/storage/emulated/0/Download"
 LOG_FILE="$HOME/esr_project/logs/programmer.log"
 mkdir -p "$HOME/esr_project/logs"
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') | $1" >> "$LOG_FILE"; }
+# --- Автопроверка USBasp при запуске ---
+AUTO_PROG=""
+export USB_DEV=""
+USB_DEV=$(termux-usb -l 2>/dev/null | grep -oE '/dev/bus/usb/[0-9]+/[0-9]+' | head -1)
+export USB_DEV
+if [ -z "$USB_DEV" ]; then
+    echo -e "${YELLOW}⚠ USBasp не обнаружен. Подключите программатор через OTG.${NC}"
+    sleep 2
+else
+    _test_fd() {
+        AVRDUDE_ARGS="-c usbasp -p m328p -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1
+    }
+    _out=$(_test_fd)
+    if echo "$_out" | grep -qi "Device signature"; then
+        AUTO_PROG="usbasp"
+        echo -e "${GREEN}✔ USBasp готов: $USB_DEV${NC}"
+        sleep 1
+    else
+        echo -e "${YELLOW}⚠ USBasp найден ($USB_DEV), но нет доступа.${NC}"
+        echo -e "${YELLOW}  Сейчас появится окно Android — нажмите «Разрешить».${NC}"
+        termux-usb -r "$USB_DEV" >/dev/null 2>&1
+        sleep 3
+        for _try in 1 2 3; do
+            _out=$(_test_fd)
+            if echo "$_out" | grep -qi "Device signature"; then
+                AUTO_PROG="usbasp"
+                break
+            fi
+            sleep 1
+        done
+        if [ -n "$AUTO_PROG" ]; then
+            echo -e "${GREEN}✔ USBasp готов: $USB_DEV${NC}"
+            sleep 1
+        else
+            echo -e "${RED}✘ Разрешение не выдано. Выполните вручную: termux-usb -r $USB_DEV${NC}"
+            sleep 3
+        fi
+    fi
+fi
+echo ""
+
 load_programmer() {
     [ -f "$HOME/esr_project/programmer.txt" ] && cat "$HOME/esr_project/programmer.txt"
 }
 resolve_programmer() {
-    local saved; saved=$(load_programmer)
-    case "$saved" in
-        usbasp|avrispmkII|usbtiny|stk500v2|avr109|arduino|serialupdi) echo "$saved"; return 0 ;;
-        clear|"") : ;;
-        *) echo "Сохранённый программатор '$saved' не из списка, сброс" >&2; rm -f "$HOME/esr_project/programmer.txt" ;;
-    esac
-    local P="" n=""
-    echo "Выберите программатор:"
-    echo "  1) usbasp"
-    echo "  2) avrispmkII"
-    echo "  3) usbtiny"
-    echo "  4) stk500v2"
-    echo "  5) avr109"
-    echo "  6) arduino"
-    echo "  7) serialupdi"
-    read -p "Номер (0=отмена): " n
-    case "$n" in
-        1) P="usbasp" ;; 2) P="avrispmkII" ;; 3) P="usbtiny" ;;
-        4) P="stk500v2" ;; 5) P="avr109" ;; 6) P="arduino" ;;
-        7) P="serialupdi" ;;
-        0|"") echo "Отмена"; read -p "Enter..."; return 1 ;;
-        *) echo -e "${RED}Неверный номер${NC}"; read -p "Enter..."; return 1 ;;
-    esac
-    echo "$P" > "$HOME/esr_project/programmer.txt"
-    echo "Сохранён программатор: $P" >&2
-    echo "$P"
+    echo "usbasp"
+    return 0
 }
 detect_programmer() {
     local candidates=("usbasp" "avrispmkII" "stk500v2" "arduino" "usbtiny")
