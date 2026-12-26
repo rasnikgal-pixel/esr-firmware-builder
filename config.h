@@ -1,4 +1,5 @@
 #ifndef CONFIG_H
+#define SW_SELFTEST
 #define CONFIG_H
 /* ************************************************************************
  *
@@ -47,6 +48,7 @@
  *  - adjust value to match your rotary encoder
  */
 
+#define SW_SELFTEST
 #define ENCODER_PULSES   4
 
 
@@ -59,6 +61,7 @@
  *  - adjust value to match your rotary encoder
  */
 
+#define SW_SELFTEST
 #define ENCODER_STEPS    24
 
 
@@ -90,6 +93,7 @@
  *  - or use >= 5.5 digit DMM to measure the voltage
  */
 
+#define SW_SELFTEST
 #define UREF_25           2495
 
 
@@ -127,7 +131,9 @@
  */
 
 //#define ZENER_DIVIDER_CUSTOM
+#define SW_SELFTEST
 #define ZENER_R1         180000
+#define SW_SELFTEST
 #define ZENER_R2         20000
 
 
@@ -153,6 +159,7 @@
 
 //#define ZENER_SWITCHED
 //#define ZENER_BOOST_HIGH                /* high active */
+#define SW_SELFTEST
 #define ZENER_BOOST_LOW                 /* low active */
 
 
@@ -166,7 +173,9 @@
  */
 
 //#define HW_PROBE_ZENER
+#define SW_SELFTEST
 #define ZENER_VOLTAGE_MIN     1000      /* min. voltage in mV */
+#define SW_SELFTEST
 #define ZENER_VOLTAGE_MAX     30000     /* max. voltage in mV */
 
 
@@ -205,6 +214,7 @@
  */
 
 //#define HW_FREQ_COUNTER_EXT
+#define SW_SELFTEST
 #define FREQ_COUNTER_PRESCALER     16   /* 16:1 */
 //#define FREQ_COUNTER_PRESCALER     32   /* 32:1 */
 
@@ -218,6 +228,7 @@
  */
 
 //#define HW_RING_TESTER
+#define SW_SELFTEST
 #define RING_TESTER_PIN                 /* dedicated pin */
 //#define RING_TESTER_PROBES              /* probes */
 
@@ -283,6 +294,7 @@
  *  - should be around 1000pF
  */
 
+#define SW_SELFTEST
 #define LC_METER_C_REF        10000
 
 
@@ -316,7 +328,9 @@
  */
 
 //#define HW_LOGIC_PROBE
+#define SW_SELFTEST
 #define LOGIC_PROBE_R1        10000
+#define SW_SELFTEST
 #define LOGIC_PROBE_R2        3300
 
 
@@ -330,6 +344,7 @@
  */
 
 //#define HW_BUZZER
+#define SW_SELFTEST
 #define BUZZER_ACTIVE                   /* active buzzer */
 //#define BUZZER_PASSIVE                  /* passive buzzer */
 
@@ -370,6 +385,7 @@
  */
 
 //#define HW_BH1750
+#define SW_SELFTEST
 #define BH1750_I2C_ADDR       0x23      /* I2C address 0x23 (ADDR low) */
 //#define BH1750_I2C_ADDR      0x5c       /* I2C address 0x5c (ADDR high) */
 
@@ -388,10 +404,13 @@
  */
 
 //#define HW_INA226
+#define SW_SELFTEST
 #define INA226_I2C_ADDR            0x40      /* 0x40: A0=Gnd, A1=Gnd */
+#define SW_SELFTEST
 #define INA226_R_SHUNT             100       /* current shunt in mOhms */
 //#define INA226_SHUNT_ZERO_THRESHOLD     3    /* zero threshold (ADC raw value) */
 //#define INA226_MINUS_SHUNT                   /* subtract voltage across current shunt */
+#define SW_SELFTEST
 #define INA226_SAMPLES             1         /* number of samples for averaging */
 //#define INA226_POWER_ALARM         1000      /* power alarm threshold (in mW) */
 
@@ -406,6 +425,7 @@
  *  - comment out to disable
  */
 
+#define SW_SELFTEST
 #define SW_SELFTEST
 
 
@@ -451,6 +471,7 @@
  *  - uncomment to enable (choose only one)
  */
 
+#define SW_SELFTEST
 #define SW_ESR                 /* new method starting at 10 nF */
 //#define SW_OLD_ESR            /* old method starting at 180 nF */
 
@@ -461,6 +482,7 @@
  *  - uncomment to enable
  */
 
+#define SW_SELFTEST
 #define SW_ESR_TOOL
 
 
@@ -498,6 +520,7 @@
  *  - select one
  */
 
+#define SW_SELFTEST
 #define SW_IR_RX_PINOUT_G_V_D      /* 1-Gnd 2-Vcc 3-Data (default) */
 //#define SW_IR_RX_PINOUT_D_G_V      /* 1-Data 2-Gnd 3-Vcc */
 //#define SW_IR_RX_PINOUT_D_V_G      /* 1-Data 2-Vcc 3-Gnd */
@@ -575,6 +598,7 @@
  *  - uncomment to enable
  */
 
+#define SW_SELFTEST
 #define SW_UJT
 
 
@@ -583,6 +607,7 @@
  *  - uncomment to enable
  */
 
+#define SW_SELFTEST
 #define SW_SCHOTTKY_BJT
 
 
@@ -644,6 +669,7 @@
  *  - uncomment to enable
  */
 
+#define SW_SELFTEST
 #define SW_CAP_LEAKAGE
 
 
@@ -671,6 +697,7 @@
  *  - uncomment to enable
  */
 
+#define SW_SELFTEST
 #define SW_C_BE
 
 
@@ -714,6 +741,7 @@
  *  - uncomment to enable (one or more)
  */
 
+#define SW_SELFTEST
 #define SW_R_E24_5_T          /* E24 5% tolerance, text */
 //#define SW_R_E24_5_CC         /* E24 5% tolerance, color-code */
 //#define SW_R_E24_1_T          /* E24 1% tolerance, text */
@@ -749,6 +777,7 @@
  *  - uncomment to enable
  */
 
+#define SW_SELFTEST
 #define SW_CONTINUITY_CHECK
 
 
@@ -795,6 +824,7 @@
  */
 
 //#define SW_METER_5VDC
+#define SW_SELFTEST
 #define METER_5VDC_THRESHOLD  25        /* default threshold in 100 mV */
 
 
@@ -814,6 +844,7 @@
  */
 
 //#define SW_DEP_FET_CGS
+#define SW_SELFTEST
 #define DEP_FET_CGS_COMP      13        /* compensation value (in pF) */
 
 
@@ -864,6 +895,7 @@
  */
 
 #ifndef OSC_STARTUP
+#define SW_SELFTEST
   #define OSC_STARTUP    16384
 #endif
 
@@ -893,6 +925,7 @@
  *  - choose one language
  */
 
+#define SW_SELFTEST
 #define UI_ENGLISH
 //#define UI_BRAZILIAN
 //#define UI_CZECH
@@ -950,6 +983,7 @@
  *  - uncomment to enable
  */
 
+#define SW_SELFTEST
 #define UI_AUTOHOLD
 
 
@@ -959,6 +993,7 @@
  *  - uncomment to enable
  */
 
+#define SW_SELFTEST
 #define UI_AUTOHOLD_FOUND
 
 
@@ -1047,6 +1082,7 @@
  *  - Time between displaying the result and starting a new probing cycle.
  */
 
+#define SW_SELFTEST
 #define CYCLE_DELAY      3000
 
 
@@ -1060,6 +1096,7 @@
  *    until it's powered off manually.
  */
 
+#define SW_SELFTEST
 #define CYCLE_MAX        5
 
 
@@ -1079,6 +1116,7 @@
  *  - uncomment to enable
  */
 
+#define SW_SELFTEST
 #define SW_SYMBOLS
 
 
@@ -1152,12 +1190,17 @@
  *  - uncomment to enable
  */
 
+#define SW_SELFTEST
 #define UI_BATTERY
+#define SW_SELFTEST
 #define UI_SPLASH_4PDA       /* startup splash: "ESR METR T4 - 4PDA" / V version / 2017 (on by default) */
 
+#define SW_SELFTEST
 #define UI_R_INPUT         /* manual R (RiL/RiH) entry via menu: overrides auto-calibration (edit NV.RiL/NV.RiH, 0.1 Ohm) */
+#define SW_SELFTEST
 #define UI_BAT_PCT_STEP_10       /* battery % step 10% (100/90/80..): honest for 3S Li-Ion plateau; exact 0-100 under #else */
 
+#define SW_SELFTEST
 #define UI_INVERT          /* invert LCD colors (white<->black) via ST7565R 0xA6/0xA7 */
 
 
@@ -1285,6 +1328,7 @@
  *  - uncomment to enable
  */
 
+#define SW_SELFTEST
 #define UI_CENTER_ALIGN
 
 
@@ -1322,6 +1366,7 @@
  *  - uncomment one
  */ 
 
+#define SW_SELFTEST
 #define DATA_EEPROM           /* store data in EEPROM */
 //#define DATA_FLASH            /* store data in Flash */
 
@@ -1342,6 +1387,7 @@
  *  - enable one
  */
 
+#define SW_SELFTEST
 #define POWER_SWITCH_SOFT
 //#define POWER_SWITCH_MANUAL
 
@@ -1356,6 +1402,7 @@
 
 //#define BAT_NONE
 //#define BAT_DIRECT
+#define SW_SELFTEST
 #define BAT_DIVIDER
 
 
@@ -1379,7 +1426,9 @@
  *  - standard values are: R1=10k, R2=3.3k
  */
 
+#define SW_SELFTEST
 #define BAT_R1           10000
+#define SW_SELFTEST
 #define BAT_R2           3300
 
 
@@ -1391,6 +1440,7 @@
  *  - Schottky diode about 200mV / PNP BJT about 100mV.
  */  
 
+#define SW_SELFTEST
 #define BAT_OFFSET       290
 
 
@@ -1400,6 +1450,7 @@
  *  - Voltage drop BAT_OFFSET is considered in calculation.
  */
 
+#define SW_SELFTEST
 #define BAT_WEAK         7400
 
 
@@ -1409,6 +1460,7 @@
  *  - Voltage drop BAT_OFFSET is considered in calculation.
  */
 
+#define SW_SELFTEST
 #define BAT_LOW          10800 
 
 
@@ -1417,6 +1469,7 @@
  *  - uncomment to enable
  */
 
+#define SW_SELFTEST
 #define SAVE_POWER
 
 
@@ -1430,6 +1483,7 @@
  *  ADC voltage reference based on Vcc (in mV). 
  */
 
+#define SW_SELFTEST
 #define UREF_VCC         5001
 
 
@@ -1441,6 +1495,7 @@
  *  - Will be added to measured voltage of bandgap reference.
  */
 
+#define SW_SELFTEST
 #define UREF_OFFSET      0
 
 
@@ -1451,9 +1506,11 @@
  */
 
 /* Rl in Ohms */
+#define SW_SELFTEST
 #define R_LOW            680
 
 /* Rh in Ohms */
+#define SW_SELFTEST
 #define R_HIGH           470000
 
 
@@ -1464,6 +1521,7 @@
  *  - standard offset is 350 Ohms
  */
 
+#define SW_SELFTEST
 #define RH_OFFSET        350
 
 
@@ -1475,6 +1533,7 @@
  *  - will be updated by self-adjustment
  */
 
+#define SW_SELFTEST
 #define R_ZERO           20
 
 
@@ -1500,6 +1559,7 @@
  *  - will be updated by self-adjustment
  */
 
+#define SW_SELFTEST
 #define C_ZERO           43
 
 
@@ -1517,6 +1577,7 @@
  *  discharged (in mV).
  */
 
+#define SW_SELFTEST
 #define CAP_DISCHARGED   2
 
 
@@ -1529,8 +1590,11 @@
  *  - CAP_FACTOR_LARGE for caps > 47F
  */
 
+#define SW_SELFTEST
 #define CAP_FACTOR_SMALL      0      /* no correction */ 
+#define SW_SELFTEST
 #define CAP_FACTOR_MID        -40    /* -4.0% */
+#define SW_SELFTEST
 #define CAP_FACTOR_LARGE      -90    /* -9.0% */
 
 
@@ -1539,6 +1603,7 @@
  *  - Valid values are in the range of 1 - 255.
  */
 
+#define SW_SELFTEST
 #define ADC_SAMPLES      25
 
 
@@ -1596,6 +1661,7 @@
 
 
 /* MCU clock */
+#define SW_SELFTEST
 #define CPU_FREQ    F_CPU
 
 
@@ -1650,6 +1716,7 @@
 
 //#define I2C_BITBANG                /* bit-bang I2C */
 //#define I2C_HARDWARE               /* MCU's hardware TWI */
+#define SW_SELFTEST
 #define I2C_STANDARD_MODE          /* 100kHz bus speed */
 //#define I2C_FAST_MODE              /* 400kHz bus speed */
 //#define I2C_RW                     /* enable I2C read support */
@@ -1709,11 +1776,15 @@
 
 #if CPU_FREQ == 20000000
   /* 20MHz MCU clock */
+#define SW_SELFTEST
   #define ADC_FREQ    156250
 #else
   /* all other MCU clocks */
+#define SW_SELFTEST
   #define ADC_FREQ    125000
+#define SW_SELFTEST
 #define FUNC_EVALUE
+#define SW_SELFTEST
 #define FUNC_DISPLAY_SIGNEDFULLVALUE
 #endif
 
