@@ -72,6 +72,7 @@ echo "21) Обновить исходники прошивки (заменить
 echo "22) Проверить исходники прошивки (перед сборкой)"
     echo "23) Выбрать папку прошивки (${DL_DIR##*/})"
     echo "24) Обновить с GitHub (принудительно)"
+    echo "25) Мастер настройки прошивки (пошаговый)"
     echo "0) Выйти из приложения"
     echo -n "Выберите действие: "
     read choice
@@ -126,6 +127,7 @@ echo "22) Проверить исходники прошивки (перед с�
             cd /data/data/com.termux/files/home/esr-firmware-builder && git fetch origin && git reset --hard origin/main 2>&1 | tail -5
             echo -e "${GREEN}✔ Обновлено до последней версии с GitHub${NC}"
             read -p "Enter..." ;;
+        25) ~/esr_project/setup_wizard.sh ;;
         0) exit 0 ;;
         *) sleep 1 ;;
     esac
