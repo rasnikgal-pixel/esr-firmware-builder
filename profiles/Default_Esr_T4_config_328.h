@@ -619,6 +619,7 @@
 
 
 
+#if !defined(STRIP_GRID_BOARD) || (STRIP_GRID_BOARD == 0)
 /*
  *  ST7565R
  *  - SPI interface using bit-bang SPI
@@ -672,6 +673,60 @@
 //#endif
 
 
+
+#endif
+
+#if defined(STRIP_GRID_BOARD) && (STRIP_GRID_BOARD == 1)
+#define LCD_ST7565R
+#define LCD_GRAPHIC
+#define LCD_SPI
+#define LCD_PORT         PORTD
+#define LCD_DDR          DDRD
+#define LCD_RESET        PD4
+#define LCD_CS           PD5
+#define LCD_A0           PD3
+#define LCD_SCL          PD2
+#define LCD_SI           PD1
+#define LCD_DOTS_X       128
+#define LCD_DOTS_Y       64
+#define LCD_OFFSET_X
+#define LCD_FLIP_Y
+#define LCD_START_Y      0
+#define LCD_CONTRAST     22
+#define FONT_8X8_VF
+#define SYMBOLS_24X24_VFP
+#define SPI_BITBANG
+#define SPI_PORT         LCD_PORT
+#define SPI_DDR          LCD_DDR
+#define SPI_SCK          LCD_SCL
+#define SPI_MOSI         LCD_SI
+#endif
+
+#if defined(STRIP_GRID_BOARD) && (STRIP_GRID_BOARD == 5)
+#define LCD_ST7565R
+#define LCD_GRAPHIC
+#define LCD_SPI
+#define LCD_PORT         PORTD
+#define LCD_DDR          DDRD
+#define LCD_RESET        PD2
+#define LCD_CS           PD5
+#define LCD_A0           PD1
+#define LCD_SCL          PD3
+#define LCD_SI           PD4
+#define LCD_DOTS_X       128
+#define LCD_DOTS_Y       64
+#define LCD_OFFSET_X
+#define LCD_FLIP_Y
+#define LCD_START_Y      0
+#define LCD_CONTRAST     22
+#define FONT_8X8_VF
+#define SYMBOLS_24X24_VFP
+#define SPI_BITBANG
+#define SPI_PORT         LCD_PORT
+#define SPI_DDR          LCD_DDR
+#define SPI_SCK          LCD_SCL
+#define SPI_MOSI         LCD_SI
+#endif
 
 /*
  *  ST7735
