@@ -26,6 +26,15 @@ ask_opt() { # $1 номер, $2 опция, $3 заголовок, $4 описа
   wait_enter
 }
 
+# 0 Отмена — выход в главное меню
+clear; hdr
+echo -e "${Y}Шаг: 0 — Старт мастера${N}"
+echo
+echo "0) Отмена — выйти в главное меню"
+echo
+read -p "Нажмите Enter, чтобы начать, или введите 0 для отмены: " ans
+[[ "$ans" == "0" ]] && { echo "Выход в главное меню..."; exit 0; }
+
 # 1 MCU
 step "1 — Выбор процессора"
 cat <<TXT
@@ -148,5 +157,36 @@ ask_opt 31 UI_BATTERY "Индикатор батареи (UI_BATTERY)" "UI_BATTE
 
 clear; hdr
 echo -e "${G}${B}Мастер завершён. Настройки применены к config.h и Makefile.${N}"
-echo "Далее: соберите прошивку (меню 28) и выполните калибровку при необходимости."
+echo
+echo "Что сделать далее?"
+echo "1) Сохранить настройки как профиль"
+echo "2) Ввести имя файла прошивки"
+echo -n "Выбор: "; read -r fin
+case "$fin" in
+  1)
+    read -p "Имя профиля: " pname
+    if [ -n "$pname" ]; then
+      PROF_DIR="$HOME/esr_project/profiles"; mkdir -p "$PROF_DIR"
+      cp "$CFG" "$PROF_DIR/${pname}_config.h"
+      cp "$BASE/config_328.h" "$PROF_DIR/${pname}_config_328.h" 2>/dev/null
+      cp "$MK" "$PROF_DIR/${pname}_Makefile"
+      echo -e "${G}✔ Профиль '$pname' сохранён в $PROF_DIR${N}"
+    else
+      echo -e "${R}Имя не задано — профиль не сохранён.${N}"
+    fi
+    ;;
+  2)
+    auto=$(~/esr_project/generate_name.sh 2>/dev/null)
+    echo -n "Имя файла прошивки (Enter — авто: ${auto}): "; read -r fname
+    [ -z "$fname" ] && fname="$auto"
+    echo -e "${G}✔ Имя файла: ${fname}.hex${N}"
+    echo -n "Прошить сразу? (y/N): "; read -r fl
+    if [[ "$fl" == y* ]]; then
+      ~/esr_project/program.sh
+    else
+      echo "Файл будет создан при сборке (меню 1)."
+    fi
+    ;;
+  *) echo "Пропущено." ;;
+esac
 read -p "Нажмите Enter..."
