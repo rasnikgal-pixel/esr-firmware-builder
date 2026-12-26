@@ -1,7 +1,9 @@
 #!/data/data/com.termux/files/usr/bin/bash
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
 CONFIG_FILE="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/config.h"
-CONFIG_328="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/config_328.h"
+MAKEFILE="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/Makefile"
+_MCU=$(grep -E "^MCU[[:space:]]*=" "$MAKEFILE" 2>/dev/null | head -n1 | sed "s/.*=[[:space:]]*//" | tr -d "\r")
+case "$_MCU" in atmega328|atmega328p|atmega328pb) CONFIG_328="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/config_328.h" ;; atmega324p|atmega644|atmega644p|atmega1284|atmega1284p) CONFIG_328="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/config_644.h" ;; atmega640|atmega1280|atmega2560) CONFIG_328="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/config_1280.h" ;; *) CONFIG_328="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/config_328.h" ;; esac
 MAKEFILE="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/Makefile"
 
 ERRORS=0
@@ -140,7 +142,7 @@ check_deps() {
 echo -e "${CYAN}=== Проверка целостности конфигурации ===${NC}"
 echo ""
 
-echo -e "${CYAN}Дисплей (config_328.h):${NC}"
+echo -e "${CYAN}Дисплей ($(basename "$CONFIG_328")):${NC}"
 check_display
 
 echo ""
