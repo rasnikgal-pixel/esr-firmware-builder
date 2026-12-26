@@ -1,6 +1,6 @@
 #ifndef CONFIG_H
-#define SW_SELFTEST
 #define CONFIG_H
+
 /* ************************************************************************
  *
  *   global configuration, setup and settings

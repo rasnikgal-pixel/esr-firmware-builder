@@ -54,6 +54,9 @@ get_status() {
     prepare_file
     local define_name="$1"
     if grep -q "^#define[[:space:]]*$define_name" "$TMP_FILE"; then echo -e "${GREEN}[ВКЛ]${NC}"
+    elif grep -q "^// line was: #define[[:space:]]*$define_name" "$TMP_FILE"; then
+        sed -i "s|^// line was: #define[[:space:]]*$define_name|#define $define_name|" "$TMP_FILE"
+        save_file; echo -e "${GREEN}✔ $description: ВКЛЮЧЕНО${NC}"
     elif grep -q "^//#define[[:space:]]*$define_name" "$TMP_FILE"; then echo -e "${RED}[ВЫКЛ]${NC}"
     else echo -e "${YELLOW}[НЕТ]${NC}"; fi
 }
@@ -62,6 +65,9 @@ toggle_define() {
     if grep -q "^#define[[:space:]]*$define_name" "$TMP_FILE"; then
         sed -i "s/^#define[[:space:]]*$define_name/\/\/#define $define_name/" "$TMP_FILE"
         save_file; echo -e "${RED}✔ $description: ВЫКЛЮЧЕНО${NC}"
+    elif grep -q "^// line was: #define[[:space:]]*$define_name" "$TMP_FILE"; then
+        sed -i "s|^// line was: #define[[:space:]]*$define_name|#define $define_name|" "$TMP_FILE"
+        save_file; echo -e "${GREEN}✔ $description: ВКЛЮЧЕНО${NC}"
     elif grep -q "^//#define[[:space:]]*$define_name" "$TMP_FILE"; then
         sed -i "s/^\/\/#define[[:space:]]*$define_name/#define $define_name/" "$TMP_FILE"
         save_file; echo -e "${GREEN}✔ $description: ВКЛЮЧЕНО${NC}"
@@ -287,6 +293,7 @@ while true; do
                     5) toggle_define "SW_ESR" "ESR";;
                     6) toggle_define "SW_OLD_ESR" "Старая ESR";;
                     7) toggle_define "HW_ZENER" "Стабилитроны";;
+                    8) toggle_define "SW_SELFTEST" "Калибровка";;
                     9) toggle_define "SW_PWM_SIMPLE" "ШИМ";;
                     10) toggle_define "SW_INDUCTOR" "Индуктивность";;
                     11) toggle_define "SW_IR_RECEIVER" "IR-приёмник";;
