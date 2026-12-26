@@ -136,6 +136,7 @@ DIST = $(notdir ${CURDIR})
 CC = avr-gcc
 CPP = avr-g++
 CFLAGS = -mmcu=${MCU} -Wall -I. -Ibitmaps
+CFLAGS += -DSTRIP_GRID_BOARD
 CFLAGS += -DF_CPU=${FREQ}000000UL
 CFLAGS += -DOSC_STARTUP=${OSC_STARTUP}
 CFLAGS += -gdwarf-2 -std=gnu99 -Os -mcall-prologues
@@ -432,3 +433,4 @@ fuses:
   else
 	avrdude -c ${PROGRAMMER} -P ${PORT} -p ${PARTNO} ${OPTIONS} ${FUSES}
   endif
+STRIP_GRID_BOARD = 1

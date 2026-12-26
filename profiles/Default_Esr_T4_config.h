@@ -406,7 +406,7 @@
  *  - comment out to disable
  */
 
-//#define SW_SELFTEST
+#define SW_SELFTEST
 
 
 /*
@@ -567,7 +567,7 @@
  *  - uncomment to enable
  */
 
-//#define SW_OPTO_COUPLER
+#define SW_OPTO_COUPLER
 
 
 /*
@@ -583,7 +583,7 @@
  *  - uncomment to enable
  */
 
-//#define SW_SCHOTTKY_BJT
+#define SW_SCHOTTKY_BJT
 
 
 /*
@@ -671,7 +671,7 @@
  *  - uncomment to enable
  */
 
-//#define SW_C_BE
+#define SW_C_BE
 
 
 /*
@@ -714,7 +714,7 @@
  *  - uncomment to enable (one or more)
  */
 
-//#define SW_R_E24_5_T          /* E24 5% tolerance, text */
+#define SW_R_E24_5_T          /* E24 5% tolerance, text */
 //#define SW_R_E24_5_CC         /* E24 5% tolerance, color-code */
 //#define SW_R_E24_1_T          /* E24 1% tolerance, text */
 //#define SW_R_E24_1_CC         /* E24 1% tolerance, color-code */
@@ -749,7 +749,7 @@
  *  - uncomment to enable
  */
 
-//#define SW_CONTINUITY_CHECK
+#define SW_CONTINUITY_CHECK
 
 
 /*
@@ -1079,7 +1079,7 @@
  *  - uncomment to enable
  */
 
-#define SW_SYMBOLS
+//#define SW_SYMBOLS
 
 
 /*
@@ -1152,7 +1152,7 @@
  *  - uncomment to enable
  */
 
-//#define UI_BATTERY
+#define UI_BATTERY
 #define UI_SPLASH_4PDA       /* startup splash: "ESR METR T4 - 4PDA" / V version / 2017 (on by default) */
 
 #define UI_R_INPUT         /* manual R (RiL/RiH) entry via menu: overrides auto-calibration (edit NV.RiL/NV.RiH, 0.1 Ohm) */
@@ -1166,7 +1166,7 @@
  *  - uncomment to enable
  */
 
-//#define UI_BATTERY_LASTLINE
+#define UI_BATTERY_LASTLINE
 
 
 /*
@@ -1356,7 +1356,7 @@
 
 //#define BAT_NONE
 //#define BAT_DIRECT
-//#define BAT_DIVIDER
+#define BAT_DIVIDER
 
 
 /*
@@ -1417,7 +1417,7 @@
  *  - uncomment to enable
  */
 
-//#define SAVE_POWER
+#define SAVE_POWER
 
 
 
