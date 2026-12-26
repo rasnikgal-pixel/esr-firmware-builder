@@ -87,6 +87,29 @@ set_language() {
 }
 
 # Смена MCU (меняет MCU= и PARTNO= в Makefile)
+set_board() {
+    echo "1) No Strip Grid (штатная)"
+    echo "2) Strip Grid"
+    echo -n "Выбор: "; read -r b
+    case "$b" in
+      2)
+        if grep -q "^#STRIP_GRID_BOARD" "$MAKEFILE"; then
+            sed -i 's/^#STRIP_GRID_BOARD.*/STRIP_GRID_BOARD = 5/' "$MAKEFILE"
+        elif ! grep -q "^STRIP_GRID_BOARD" "$MAKEFILE"; then
+            echo "STRIP_GRID_BOARD = 5" >> "$MAKEFILE"
+        fi
+        grep -q -- "-DSTRIP_GRID_BOARD=5" "$MAKEFILE" || sed -i '/^CFLAGS += -DF_CPU/i\CFLAGS += -DSTRIP_GRID_BOARD=5' "$MAKEFILE"
+        echo "✔ Плата: Strip Grid"
+        ;;
+      *)
+        sed -i 's/^STRIP_GRID_BOARD.*/#STRIP_GRID_BOARD = 5/' "$MAKEFILE"
+        sed -i '/-DSTRIP_GRID_BOARD=5/d' "$MAKEFILE"
+        echo "✔ Плата: No Strip Grid"
+        ;;
+    esac
+    sleep 1
+}
+get_board() { grep -q "^STRIP_GRID_BOARD" "$MAKEFILE" && echo "[Strip Grid]" || echo "[No Strip Grid]"; }
 set_mcu() {
     local mcu="$1"; local partno="$2"; local desc="$3"
     sed -i "s/^MCU[[:space:]]*=.*/MCU = $mcu/" "$MAKEFILE"
@@ -218,8 +241,47 @@ mass_toggle() {
 
 
 
+show_fw_map() {
+    clear
+    echo -e "${CYAN}=== КАРТА ПРОШИВКИ (активные настройки) ===${NC}"
+    echo "Процессор:  $(grep -E "^MCU[[:space:]]*=" "$MAKEFILE" | head -1 | sed "s/.*=[[:space:]]*//")"
+    echo "Частота:    $(grep -E "^FREQ[[:space:]]*=" "$MAKEFILE" | head -1 | sed "s/.*=[[:space:]]*//") МГц"
+    echo "Плата:      $(get_board)"
+    local disp=$(awk '/^[[:space:]]*#if[[:space:]]+0/{f=1;next} /^[[:space:]]*#endif/{f=0;next} !f && /^#define[[:space:]]+LCD_(ST7565R|ST7735|HD44780|SSD1306|ILI9341|ST7920|SH1106|PCD8544|PCF8814|STE2007)/{print $2; exit}' "$CONFIG_328")
+    echo "Дисплей:    ${disp:-не определён}"
+    local sg=$(grep -E "^STRIP_GRID_BOARD[[:space:]]*=" "$MAKEFILE" | head -1 | sed "s/.*=[[:space:]]*//" | tr -d "\r")
+    [ -z "$sg" ] && sg=0
+    local p_reset p_cs p_a0 p_scl p_si
+    if [ "$sg" = "5" ]; then p_reset=PD2; p_cs=PD5; p_a0=PD1; p_scl=PD3; p_si=PD4
+    elif [ "$sg" = "1" ]; then p_reset=PD4; p_cs=PD5; p_a0=PD3; p_scl=PD2; p_si=PD1
+    else p_reset=PD0; p_cs=PD5; p_a0=PD1; p_scl=PD2; p_si=PD3; fi
+    echo "Пины LCD:   PORT=PORTD RESET=$p_reset CS=$p_cs A0=$p_a0 SCL=$p_scl SI=$p_si"
+    echo
+    echo "Включённые опции:"
+    grep -E "^#define[[:space:]]+(SW_|HW_|UI_|BAT_|LC_|FREQ_|POWER_|DATA_|SAVE_|FUNC_)" "$CONFIG_FILE" | awk '{print "  + " $2}' | sort -u
+    echo
+    read -p "Enter..."
+}
+show_fw_map_full() {
+    clear
+    echo -e "${CYAN}=== ПОЛНАЯ КАРТА ПРОШИВКИ ===${NC}"
+    echo "Процессор:  $(grep -E "^MCU[[:space:]]*=" "$MAKEFILE" | head -1 | sed "s/.*=[[:space:]]*//")"
+    echo "Частота:    $(grep -E "^FREQ[[:space:]]*=" "$MAKEFILE" | head -1 | sed "s/.*=[[:space:]]*//") МГц"
+    echo "Плата:      $(get_board)"
+    echo
+    echo "--- Опции ---"
+    grep -E "^(//)?#define[[:space:]]+(SW_|HW_|UI_|BAT_|LC_|FREQ_|POWER_|DATA_|SAVE_|FUNC_)" "$CONFIG_FILE" | awk '{on=(substr($0,1,2)!="//"); printf "  %s %s\n", (on?"[ON ]":"[OFF]"), $2}' | sort -k2
+    echo
+    read -p "Enter..."
+}
+
 build_firmware() {
-    read -p "Папка исходников прошивки [$BASE_DIR]: " src
+    if [ -f ~/esr_project/active_dir.txt ]; then
+        BASE_DIR=$(cat ~/esr_project/active_dir.txt)
+    fi
+    echo "Папка исходников: $BASE_DIR"
+    echo -n "Enter — собирать здесь, или введите другой путь: "
+    read -r src
     [ -n "$src" ] && BASE_DIR="$src"
     proot-distro login debian -- bash -c "cd '$BASE_DIR' && make -j4 2>&1 | tail -n 30"
     if [ $? -eq 0 ]; then
@@ -280,6 +342,9 @@ while true; do
     echo "26) Массовое управление опциями (профили)"
     echo "27) Настройка точности измерений"
     echo "28) Собрать прошивку"
+    echo "29) Плата (Strip Grid / No Strip Grid) $(get_board)"
+    echo "30) Карта прошивки (только включённые)"
+    echo "31) Полная карта прошивки (все опции)"
     echo "0) Назад"
     echo -n "Выберите действие (или номер с ? для справки): "
     read choice
@@ -410,6 +475,9 @@ while true; do
         25) ~/esr_project/firmware_editor_extra.sh ;;
         27) ~/esr_project/precision_editor.sh ;;
         28) build_firmware ;;
+        29) set_board ;;
+        30) show_fw_map ;;
+        31) show_fw_map_full ;;
         26)
             clear
             echo "Массовое управление опциями:"
