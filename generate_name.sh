@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 #!/data/data/com.termux/files/usr/bin/bash
 BASE_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
 [ -f ~/esr_project/active_dir.txt ] && BASE_DIR=$(cat ~/esr_project/active_dir.txt)
@@ -40,46 +39,3 @@ if grep -qE "^#define[[:space:]]+SW_SELFTEST" "$CONFIG_FILE"; then OPTS="${OPTS}
 if grep -qE "^#define[[:space:]]+BAT_DIVIDER" "$CONFIG_FILE"; then OPTS="${OPTS}_Bat"; fi
 if grep -qE "^#define[[:space:]]+SW_SYMBOLS" "$CONFIG_FILE"; then OPTS="${OPTS}_Sym"; fi
 printf "ESR_v%s_%s_%sMHz_%s%s\n" "$VER" "$LANG" "$FREQ" "$DISP" "$OPTS"
-=======
-#!/data/data/com.termux/files/usr/bin/bash
-BASE_DIR="/storage/emulated/0/Download/ESR_Project/ComponentTester-1.57m"
-CONFIG_FILE="$BASE_DIR/config.h"; MAKEFILE="$BASE_DIR/Makefile"; CONFIG_328="$BASE_DIR/config_328.h"
-
-# Частота (ищем FREQ = 8 или FREQ=8)
-FREQ=$(grep -E "^FREQ[[:space:]]*=" "$MAKEFILE" | head -n 1 | sed -E "s/^FREQ[[:space:]]*=[[:space:]]*//" | tr -d "\r")
-if [ -z "$FREQ" ]; then FREQ="8"; fi
-
-# Язык (ищем UI_ENGLISH, UI_RUSSIAN и т.д.)
-if grep -qE "^#define[[:space:]]+UI_RUSSIAN" "$CONFIG_FILE"; then LANG="RU"
-elif grep -qE "^#define[[:space:]]+UI_ENGLISH" "$CONFIG_FILE"; then LANG="EN"
-elif grep -qE "^#define[[:space:]]+UI_GERMAN" "$CONFIG_FILE"; then LANG="DE"
-elif grep -qE "^#define[[:space:]]+UI_FRENCH" "$CONFIG_FILE"; then LANG="FR"
-elif grep -qE "^#define[[:space:]]+UI_SPANISH" "$CONFIG_FILE"; then LANG="ES"
-elif grep -qE "^#define[[:space:]]+UI_ITALIAN" "$CONFIG_FILE"; then LANG="IT"
-else LANG="UNK"; fi
-
-# Дисплей (ищем активные LCD_*)
-if grep -qE "^#define[[:space:]]+LCD_ST7735" "$CONFIG_328"; then DISP="ST7735"
-elif grep -qE "^#define[[:space:]]+LCD_HD44780" "$CONFIG_328"; then DISP="HD44780"
-elif grep -qE "^#define[[:space:]]+LCD_ILI9341" "$CONFIG_328"; then DISP="ILI9341"
-elif grep -qE "^#define[[:space:]]+LCD_SSD1306" "$CONFIG_328"; then DISP="SSD1306"
-elif grep -qE "^#define[[:space:]]+LCD_ST7565R" "$CONFIG_328"; then DISP="ST7565R"
-elif grep -qE "^#define[[:space:]]+LCD_PCD8544" "$CONFIG_328"; then DISP="PCD8544"
-else DISP="UNK"; fi
-
-# Опции
-OPTS=""
-if grep -qE "^#define[[:space:]]+SW_ESR" "$CONFIG_FILE"; then OPTS="${OPTS}_ESR"; fi
-if grep -qE "^#define[[:space:]]+SW_OLD_ESR" "$CONFIG_FILE"; then OPTS="${OPTS}_OLDESR"; fi
-if grep -qE "^#define[[:space:]]+HW_ZENER" "$CONFIG_FILE"; then OPTS="${OPTS}_Zener"; fi
-if grep -qE "^#define[[:space:]]+HW_BUZZER" "$CONFIG_FILE"; then OPTS="${OPTS}_Buzzer"; fi
-if grep -qE "^#define[[:space:]]+SW_INDUCTOR" "$CONFIG_FILE"; then OPTS="${OPTS}_L"; fi
-if grep -qE "^#define[[:space:]]+SW_SELFTEST" "$CONFIG_FILE"; then OPTS="${OPTS}_Cal"; fi
-if grep -qE "^#define[[:space:]]+HW_ENCODER" "$CONFIG_FILE"; then OPTS="${OPTS}_Enc"; fi
-if grep -qE "^#define[[:space:]]+SW_IR_RECEIVER" "$CONFIG_FILE"; then OPTS="${OPTS}_IR"; fi
-if grep -qE "^#define[[:space:]]+BAT_DIVIDER" "$CONFIG_FILE"; then OPTS="${OPTS}_Bat"; fi
-if grep -qE "^#define[[:space:]]+SW_SYMBOLS" "$CONFIG_FILE"; then OPTS="${OPTS}_Sym"; fi
-
-# Выводим ОДНУ строку
-printf "ESR_%s_%sMHz_%s%s\n" "$LANG" "$FREQ" "$DISP" "$OPTS"
->>>>>>> Stashed changes
