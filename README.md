@@ -1,4 +1,4 @@
-# ESR Firmware Builder v3.3
+# ESR Firmware Builder v3.4
 
 Проект для сборки и прошивки прошивки ComponentTester (ESR) на Android через Termux.
 
@@ -14,12 +14,15 @@ bash <(curl -fsSL https://raw.githubusercontent.com/rasnikgal-pixel/esr-firmware
 ```
 
 5. Дождитесь установки. Когда появится инструкция по Termux:API — нажмите Enter.
-6. Termux перезапустится — откроется меню `ESR Firmware Builder v3.3`.
+6. Termux перезапустится — откроется меню `ESR Firmware Builder v3.4`.
 7. При запросе разрешения на USBasp — нажмите **«Разрешить»**.
 
-## 📌 Что нового в v3.3
+## 📌 Что нового в v3.4
+- **Мастер настройки прошивки (пункт 25)**: пошаговый, 31 опция с описаниями.
+- **Готовые профили (пункт 13)**: мультивыбор категорий через пробел (1 3 8).
+- **Пункт 8**: переключение SW_SELFTEST исправлено (формат `// line was:`).
 
-- **Полная рабочая версия 3.3**: `esr_project` содержит все 45+ скриптов.
+- **Полная рабочая версия 3.4**: `esr_project` содержит все 45+ скриптов.
 - **Установка одной командой**: `install.sh` ставит пакеты Termux, Debian + `avr-gcc`, `avrdude` (бинарник), `avrdude.conf`, обёртки и все скрипты.
 - **Работа с USBasp через Termux**: `avrdude` 8.3 с патчем `usbasp.c` (`TERMUX_USB_FD` + `libusb_wrap_sys_device()`).
 - **Автодетект USBasp**: при запуске проверяется наличие USBasp и при необходимости вызывается `termux-usb -r`.
@@ -69,7 +72,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/rasnikgal-pixel/esr-firmware
 
 ```
 =========================================
-   ESR Firmware Builder  v3.3
+   ESR Firmware Builder  v3.4
    Прошивка: v1.58  (ComponentTester-1.58)
    Программатор: usbasp
    USBasp: готов (/dev/bus/usb/001/002)
