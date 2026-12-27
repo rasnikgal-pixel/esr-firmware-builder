@@ -100,6 +100,8 @@ set_board() {
         fi
         grep -q -- "-DSTRIP_GRID_BOARD=5" "$MAKEFILE" || sed -i '/^CFLAGS += -DF_CPU/i\CFLAGS += -DSTRIP_GRID_BOARD=5' "$MAKEFILE"
         echo "✔ Плата: Strip Grid"
+        echo "⚠ На Strip Grid PD4 занят LCD_SI — внешний частотомер (T0/PD4) без доработки недоступен."
+        echo "⚠ Если экран бледный/тёмный — попробуйте FLAG_RATIO_45 в ST7565R.c."
         ;;
       *)
         sed -i 's/^STRIP_GRID_BOARD.*/#STRIP_GRID_BOARD = 5/' "$MAKEFILE"
