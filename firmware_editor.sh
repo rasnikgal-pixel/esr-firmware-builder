@@ -92,9 +92,10 @@ set_board() {
     echo "2) Strip Grid = 1 (RES=PD4, A0=PD3, SCL=PD2, SI=PD1)"
     echo "3) Strip Grid = 5 (RES=PD2, A0=PD1, SCL=PD3, SI=PD4, T5)"
     echo -n "Выбор: "; read -r b
+    echo "4) Strip Grid = 34 (WL12864/ST7567: A0=PD3, RST=PD4, SCL=PD2, SI=PD1, CS=GND)"
     case "$b" in
-      2|3)
-        local v=5; [ "$b" = "2" ] && v=1
+      2|3|4)
+        local v=5; [ "$b" = "2" ] && v=1; [ "$b" = "4" ] && v=34
         sed -i 's/^#\?STRIP_GRID_BOARD.*/STRIP_GRID_BOARD = '"$v"'/' "$MAKEFILE"
         grep -q -- "-DSTRIP_GRID_BOARD" "$MAKEFILE" && sed -i 's/-DSTRIP_GRID_BOARD[=0-9]*/-DSTRIP_GRID_BOARD='"$v"'/' "$MAKEFILE" || sed -i '/^CFLAGS += -DF_CPU/i\CFLAGS += -DSTRIP_GRID_BOARD='"$v" "$MAKEFILE"
         echo "✔ Плата: Strip Grid (вариант $v)"
