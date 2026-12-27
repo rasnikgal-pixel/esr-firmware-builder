@@ -89,23 +89,21 @@ set_language() {
 # Смена MCU (меняет MCU= и PARTNO= в Makefile)
 set_board() {
     echo "1) No Strip Grid (штатная)"
-    echo "2) Strip Grid"
+    echo "2) Strip Grid = 1 (RES=PD4, A0=PD3, SCL=PD2, SI=PD1)"
+    echo "3) Strip Grid = 5 (RES=PD2, A0=PD1, SCL=PD3, SI=PD4, T5)"
     echo -n "Выбор: "; read -r b
     case "$b" in
-      2)
-        if grep -q "^#STRIP_GRID_BOARD" "$MAKEFILE"; then
-            sed -i 's/^#STRIP_GRID_BOARD.*/STRIP_GRID_BOARD = 5/' "$MAKEFILE"
-        elif ! grep -q "^STRIP_GRID_BOARD" "$MAKEFILE"; then
-            echo "STRIP_GRID_BOARD = 5" >> "$MAKEFILE"
-        fi
-        grep -q -- "-DSTRIP_GRID_BOARD=5" "$MAKEFILE" || sed -i '/^CFLAGS += -DF_CPU/i\CFLAGS += -DSTRIP_GRID_BOARD=5' "$MAKEFILE"
-        echo "✔ Плата: Strip Grid"
+      2|3)
+        local v=5; [ "$b" = "2" ] && v=1
+        sed -i 's/^#\?STRIP_GRID_BOARD.*/STRIP_GRID_BOARD = '"$v"'/' "$MAKEFILE"
+        grep -q -- "-DSTRIP_GRID_BOARD" "$MAKEFILE" && sed -i 's/-DSTRIP_GRID_BOARD[=0-9]*/-DSTRIP_GRID_BOARD='"$v"'/' "$MAKEFILE" || sed -i '/^CFLAGS += -DF_CPU/i\CFLAGS += -DSTRIP_GRID_BOARD='"$v" "$MAKEFILE"
+        echo "✔ Плата: Strip Grid (вариант $v)"
         echo "⚠ На Strip Grid PD4 занят LCD_SI — внешний частотомер (T0/PD4) без доработки недоступен."
         echo "⚠ Если экран бледный/тёмный — попробуйте FLAG_RATIO_45 в ST7565R.c."
         ;;
       *)
         sed -i 's/^STRIP_GRID_BOARD.*/#STRIP_GRID_BOARD = 5/' "$MAKEFILE"
-        sed -i '/-DSTRIP_GRID_BOARD=5/d' "$MAKEFILE"
+        sed -i '/-DSTRIP_GRID_BOARD/d' "$MAKEFILE"
         echo "✔ Плата: No Strip Grid"
         ;;
     esac
