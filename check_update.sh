@@ -36,8 +36,5 @@ echo ""
 echo -e "${GREEN}✔ Файлы обновлены. Перезапуск Termux через 3 секунды...${NC}"
 sleep 3
 
-am start -n com.termux/.app.TermuxActivity 2>/dev/null || \
-am start -n com.termux/.TermuxActivity 2>/dev/null || \
-pkill -f com.termux 2>/dev/null
-
-exit 0
+am start -n com.termux/.app.TermuxActivity 2>/dev/null || am start -n com.termux/.TermuxActivity 2>/dev/null
+exit 42

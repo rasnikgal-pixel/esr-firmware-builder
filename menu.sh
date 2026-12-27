@@ -48,6 +48,7 @@ while true; do
     PROG_SHOW=$(cat "$HOME/esr_project/programmer.txt" 2>/dev/null); [ -z "$PROG_SHOW" ] && PROG_SHOW="не выбран (автодетект)"; echo -e "   Программатор: ${GREEN}${PROG_SHOW}${NC}"
     if [ -n "$USB_DEV" ]; then echo -e "   USBasp: ${GREEN}готов ($USB_DEV)${NC}"; else echo -e "   USBasp: ${RED}не найден${NC}"; fi
     echo -e "${YELLOW}=========================================${NC}"
+    ~/esr_project/check_update.sh; _upd=$?; [ "$_upd" = "42" ] && exit 0
     echo "1) Собрать прошивку (из Download) -> Download"
     echo "2) РЕДАКТОР ПРОШИВКИ (язык, частота, опции)"
     echo "3) НАСТРОЙКА ДИСПЛЕЯ (тип, пины, справка)"
@@ -124,7 +125,6 @@ echo "22) Проверить исходники прошивки (перед с�
             sleep 1 ;;
         24)
             echo -e "${CYAN}Обновление с GitHub...${NC}"
-            cd ~/esr_project && git fetch origin && git reset --hard origin/main && git pull --rebase 2>&1 | tail -5
             cd /data/data/com.termux/files/home/esr-firmware-builder && git fetch origin && git reset --hard origin/main 2>&1 | tail -5
             echo -e "${GREEN}✔ Обновлено до последней версии с GitHub${NC}"
             read -p "Enter..." ;;
