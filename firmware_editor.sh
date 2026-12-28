@@ -101,6 +101,13 @@ set_board() {
         echo "✔ Плата: Strip Grid (вариант $v)"
         echo "⚠ На Strip Grid PD4 занят LCD_SI — внешний частотомер (T0/PD4) без доработки недоступен."
         echo "⚠ Если экран бледный/тёмный — попробуйте FLAG_RATIO_45 в ST7565R.c."
+        if [ "$b" = "4" ]; then
+            local c328="$BASE_DIR/config_328.h"
+            if grep -q "^// #define LCD_RATIO_45" "$c328" 2>/dev/null; then
+                echo -n "Экран бледный? Включить LCD_RATIO_45 (ratio 4.5)? [y/N]: "; read -r r
+                case "$r" in y|Y|д|Д) sed -i "s|^// #define LCD_RATIO_45|#define LCD_RATIO_45|" "$c328"; echo "OK LCD_RATIO_45";; *) echo "ratio 6.5";; esac
+            fi
+        fi
         ;;
       *)
         sed -i 's/^STRIP_GRID_BOARD.*/#STRIP_GRID_BOARD = 5/' "$MAKEFILE"
