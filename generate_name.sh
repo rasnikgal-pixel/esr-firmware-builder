@@ -38,4 +38,6 @@ if grep -qE "^#define[[:space:]]+HW_BUZZER" "$CONFIG_FILE"; then OPTS="${OPTS}_B
 if grep -qE "^#define[[:space:]]+SW_SELFTEST" "$CONFIG_FILE"; then OPTS="${OPTS}_Cal"; fi
 if grep -qE "^#define[[:space:]]+BAT_DIVIDER" "$CONFIG_FILE"; then OPTS="${OPTS}_Bat"; fi
 if grep -qE "^#define[[:space:]]+SW_SYMBOLS" "$CONFIG_FILE"; then OPTS="${OPTS}_Sym"; fi
-printf "ESR_v%s_%s_%sMHz_%s%s\n" "$VER" "$LANG" "$FREQ" "$DISP" "$OPTS"
+SG=$(grep -E "^STRIP_GRID_BOARD[[:space:]]*=" "$MAKEFILE" | head -1 | sed -E "s/.*=[[:space:]]*//" | tr -d "\r")
+if [ -n "$SG" ]; then SGSUF="_SG${SG}"; else SGSUF="_NSG"; fi
+printf "ESR_v%s_%s_%sMHz_%s%s%s\n" "$VER" "$LANG" "$FREQ" "$DISP" "$OPTS" "$SGSUF"
