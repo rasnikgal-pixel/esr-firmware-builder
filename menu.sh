@@ -2,7 +2,10 @@
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; NC="\033[0m"
 VERSION=$(cat "$HOME/esr-firmware-builder/version.txt" 2>/dev/null || cat "$HOME/esr_project/version.txt" 2>/dev/null || echo "1.0")
 DL_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
-[ -f "$HOME/esr_project/active_dir.txt" ] && DL_DIR=$(cat "$HOME/esr_project/active_dir.txt")
+if [ -f "$HOME/esr_project/active_dir.txt" ]; then
+    IFS= read -r _saved_project < "$HOME/esr_project/active_dir.txt"
+    if [ -d "$_saved_project" ] && [ -f "$_saved_project/Makefile" ]; then DL_DIR="$_saved_project"; fi
+fi
 OUT_DIR="/storage/emulated/0/Download"
 BACKUP_DIR="/data/data/com.termux/files/home/esr_project/backups"
 AVR_PART=$(sed -n 's/^[[:space:]]*PARTNO[[:space:]]*=[[:space:]]*//p' "$DL_DIR/Makefile" 2>/dev/null | head -n1 | tr -d '\r')
@@ -97,7 +100,7 @@ while true; do
                cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/$SMART.hex" &&
                cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/$SMART.eep" &&
                echo -e "${GREEN}В Download сохранены ComponentTester.hex + ComponentTester.eep и именованная пара $SMART.${NC}"; else echo -e "${RED}Нет полной пары HEX/EEP — файлы не экспортированы${NC}"; fi; else echo -e "${RED}Ошибка сборки${NC}"; fi; read -p "Enter..." ;;
-          3) mapfile -t dirs < <(find /storage/emulated/0/Download/ESR_Project/firmware -maxdepth 1 -type d -name "ComponentTester-*" | sort); echo "Папки прошивки:"; i=1; for d in "${dirs[@]}"; do echo "  $i) ${d##*/}"; i=$((i+1)); done; read -p "Номер: " n; if [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 1 ] && [ "$n" -le "${#dirs[@]}" ]; then echo "${dirs[$((n-1))]}" > ~/esr_project/active_dir.txt; echo "Выбрано: ${dirs[$((n-1))]}"; fi; read -p "Enter..." ;;
+          3) mapfile -t dirs < <(find /storage/emulated/0/Download/ESR_Project/firmware -maxdepth 1 -type d -name "ComponentTester-*" | sort); echo "Папки прошивки:"; i=1; for d in "${dirs[@]}"; do echo "  $i) ${d##*/}"; i=$((i+1)); done; read -p "Номер: " n; if [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 1 ] && [ "$n" -le "${#dirs[@]}" ]; then source "$HOME/esr_project/project_context.sh" && esr_set_active_project "${dirs[$((n-1))]}" && DL_DIR="${dirs[$((n-1))]}" && echo "Выбрано и сохранено как последний проект: $DL_DIR"; fi; read -p "Enter..." ;;
           4) ~/esr_project/check_sources.sh ;;
         esac ;;
       2)
