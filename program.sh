@@ -61,15 +61,14 @@ resolve_programmer() {
     return 0
 }
 detect_programmer() {
-    local candidates=("usbasp" "avrispmkII" "stk500v2" "arduino" "usbtiny")
-    for c in "${candidates[@]}"; do
-        if command -v avrdude &>/dev/null; then
-            local out=$(AVRDUDE_ARGS="-c $c -p $AVR_PART -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
-            if echo "$out" | grep -qi "Device signature"; then
-                echo "$c"; return 0
-            fi
-        fi
-    done
+    # This tool currently supports USBasp only. Never probe with an empty USB device.
+    [ -n "$USB_DEV" ] || { echo "не найден"; return 1; }
+    local out
+    out=$(AVRDUDE_ARGS="-c usbasp -p $AVR_PART -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
+    if echo "$out" | grep -qi "Device signature"; then
+        echo "usbasp"
+        return 0
+    fi
     echo "не найден"
     return 1
 }
@@ -116,8 +115,7 @@ select_file() {
 echo -e "${CYAN}=== Прошивка тестера (USBasp) ===${NC}"
 echo ""
 
-SAVED_P=$(resolve_programmer) || { read -p "Enter..."; exit 1; }
-echo -e "${GREEN}✔ Программатор: $SAVED_P${NC}"
+echo -e "${CYAN}Программатор будет проверен перед прошивкой.${NC}"
 
 echo -e "${CYAN}Что прошивать?${NC}"
 echo "  1) Только Flash (.hex)"
@@ -154,7 +152,6 @@ esac
 # 3) Только теперь проверка программатора
 echo ""
 p=$(detect_programmer)
-[ -n "$SAVED_P" ] && p="$SAVED_P"
 if [ "$p" == "не найден" ]; then
     echo -e "${RED}✘ Программатор не найден. Проверь USBasp/кабель.${NC}"
     read -p "Enter..."
