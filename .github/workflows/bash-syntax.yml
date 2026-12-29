@@ -6,6 +6,7 @@ on:
   pull_request:
     branches:
       - fix/isolated-board-build-profiles
+  workflow_dispatch:
 jobs:
   bash-syntax:
     runs-on: ubuntu-latest
