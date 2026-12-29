@@ -23,3 +23,6 @@ jobs:
             echo "Checking $file"
             bash -n "$file"
           done
+      - name: Test active LCD detection parser
+        shell: bash
+        run: bash tests/test_display_detection.sh
