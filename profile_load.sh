@@ -14,38 +14,65 @@ mkdir -p "$backup"
 tar -czf "$backup/current-project.tar.gz" -C "$BASE_DIR" --ignore-failed-read Makefile config.h config_*.h colors.h
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-# Validate the complete archive listing before extraction. Do not let a
-# malformed archive write outside the temporary directory or replace links.
-if ! tar -tzf "$archive" > "$tmp/archive.list"; then
-  echo "Не удалось прочитать архив профиля." >&2
+# Python tarfile валидирует имена и типы объектов структурно, не разбирая
+# человекочитаемый вывод tar. Извлечение выполняется вручную только в tmp.
+command -v python3 >/dev/null 2>&1 || { echo "Для безопасной проверки архива требуется Python 3."; exit 1; }
+if ! python3 - "$archive" "$tmp" <<'PYPROFILE'
+import os, sys, tarfile, pathlib
+archive, destination = sys.argv[1:3]
+allowed = {"Makefile", "config.h", "colors.h", "profile.meta"}
+seen = set()
+try:
+    with tarfile.open(archive, "r:gz") as tf:
+        members = tf.getmembers()
+        if not members:
+            raise ValueError("архив пуст")
+        for m in members:
+            name = m.name
+            if not name or "\\x00" in name or any(ord(c) < 32 for c in name):
+                raise ValueError("имя файла содержит управляющие символы")
+            normalized = name[2:] if name.startswith("./") else name
+            if normalized in ("", "."):
+                if not m.isdir():
+                    raise ValueError("корень архива должен быть каталогом")
+                continue
+            if normalized.startswith("/") or "/" in normalized or normalized in (".", ".."):
+                raise ValueError("разрешены только файлы в корне архива")
+            if normalized not in allowed and not (normalized.startswith("config_") and normalized.endswith(".h")):
+                raise ValueError("недопустимый путь: " + repr(name))
+            if normalized in seen:
+                raise ValueError("повторяющийся путь: " + repr(name))
+            seen.add(normalized)
+            if not m.isfile():
+                raise ValueError("ссылки, каталоги и специальные файлы запрещены: " + repr(name))
+            if m.size < 0 or m.size > 16 * 1024 * 1024:
+                raise ValueError("недопустимый размер файла: " + repr(name))
+        if not {"Makefile", "config.h"}.issubset(seen):
+            raise ValueError("архив должен содержать Makefile и config.h")
+        for m in members:
+            normalized = m.name[2:] if m.name.startswith("./") else m.name
+            if normalized in ("", "."):
+                continue
+            target = os.path.join(destination, normalized)
+            source = tf.extractfile(m)
+            if source is None:
+                raise ValueError("не удалось прочитать " + repr(m.name))
+            with source, open(target, "xb") as out:
+                remaining = m.size
+                while remaining:
+                    chunk = source.read(min(1024 * 1024, remaining))
+                    if not chunk:
+                        raise ValueError("обрезанный файл " + repr(m.name))
+                    out.write(chunk)
+                    remaining -= len(chunk)
+except Exception as exc:
+    print("Архив профиля отклонён: " + str(exc), file=sys.stderr)
+    sys.exit(1)
+PYPROFILE
+then
+  echo "Архив отклонён; проект не изменён." >&2
   exit 1
 fi
-invalid=0
-while IFS= read -r item || [ -n "$item" ]; do
-  case "$item" in
-    ./) ;;
-    ./Makefile|./config.h|./config_*.h|./colors.h|./profile.meta) ;;
-    *) echo "Недопустимый путь в архиве: $item" >&2; invalid=1 ;;
-  esac
-done < "$tmp/archive.list"
-if [ "$invalid" -ne 0 ]; then
-  echo "Архив отклонён; файлы не извлечены." >&2
-  exit 1
-fi
-# Accept only regular files and the archive's root directory; reject links.
-if ! tar -tvzf "$archive" > "$tmp/archive.verbose"; then
-  echo "Не удалось проверить типы объектов архива." >&2
-  exit 1
-fi
-while IFS= read -r entry; do
-  kind="${entry:0:1}"
-  case "$kind" in
-    -) ;;
-    d) case "$entry" in "drwx"* ) ;; *) echo "Недопустимый объект архива." >&2; exit 1;; esac ;;
-    *) echo "Ссылки и специальные файлы в профиле запрещены." >&2; exit 1 ;;
-  esac
-done < "$tmp/archive.verbose"
-tar -xzf "$archive" -C "$tmp" --no-same-owner --no-same-permissions
 [ -f "$tmp/Makefile" ] && [ -f "$tmp/config.h" ] || { echo "Архив профиля неполный."; exit 1; }
 cp "$tmp"/Makefile "$tmp"/config.h "$BASE_DIR/"
 # Remove MCU configs absent from the selected profile so a previous board\x27s
