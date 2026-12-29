@@ -81,7 +81,7 @@ echo "22) Проверить исходники прошивки (перед с�
     case $choice in
         21) ~/esr_project/update_sources.sh ;;
         22) ~/esr_project/check_sources.sh ;;
-        1) echo -e "${GREEN}Сборка...${NC}"; run_in_debian "make clean && make"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART_NAME=$(~/esr_project/generate_name.sh); cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/${SMART_NAME}.hex" 2>/dev/null; cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/${SMART_NAME}.eep" 2>/dev/null; echo -e "${GREEN}Готово: ${SMART_NAME}.hex${NC}"; else echo -e "${RED}ОШИБКА СБОРКИ${NC}"; fi; read -p "Enter..." ;;
+        1) echo -e "${GREEN}Сборка... ${NC}"; run_in_debian "make clean && make"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART_NAME=$(~/esr_project/generate_name.sh); if [ -s "$DL_DIR/ComponentTester.hex" ] && [ -s "$DL_DIR/ComponentTester.eep" ]; then cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/$SMART_NAME.hex" && cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/$SMART_NAME.eep" && echo -e "${GREEN}Готова пара: $SMART_NAME.hex + $SMART_NAME.eep${NC}"; else echo -e "${RED}Нет полной пары HEX/EEP — файлы не экспортированы${NC}"; fi; else echo -e "${RED}ОШИБКА СБОРКИ${NC}"; fi; read -p "Enter..." ;;
         2) ~/esr_project/firmware_editor.sh ;;
         3) ~/esr_project/display_changer.sh ;;
         4) ~/esr_project/program.sh ;;
@@ -106,7 +106,7 @@ echo "22) Проверить исходники прошивки (перед с�
             if [ $? -eq 0 ]; then
                 ~/esr_project/size_check.sh
                 SMART=$(~/esr_project/generate_name.sh)
-                cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/${SMART}.hex" 2>/dev/null
+                if [ -s "$DL_DIR/ComponentTester.hex" ] && [ -s "$DL_DIR/ComponentTester.eep" ]; then cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/$SMART.hex" && cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/$SMART.eep" && echo -e "${GREEN}Готова пара: $SMART.hex + $SMART.eep${NC}"; else echo -e "${RED}Нет полной пары HEX/EEP — файлы не экспортированы${NC}"; fi
                 cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/${SMART}.eep" 2>/dev/null
                 echo -e "${GREEN}✔ Готово: ${SMART}.hex${NC}"
             else
