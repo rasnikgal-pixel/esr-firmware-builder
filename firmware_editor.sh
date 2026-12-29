@@ -380,17 +380,20 @@ build_firmware() {
 }
 
 source ~/esr_project/help_main.sh
-src_count=$(find "/storage/emulated/0/Download/ESR_Project/firmware" -mindepth 1 -maxdepth 1 -type d -name 'ComponentTester-*' 2>/dev/null | wc -l)
-if [ "$src_count" -eq 1 ]; then
-  BASE_DIR=$(find "/storage/emulated/0/Download/ESR_Project/firmware" -mindepth 1 -maxdepth 1 -type d -name 'ComponentTester-*' 2>/dev/null | head -n 1)
-elif [ "$src_count" -gt 1 ]; then
-  mapfile -t projects < <(find "/storage/emulated/0/Download/ESR_Project/firmware" -mindepth 1 -maxdepth 1 -type d -name 'ComponentTester-*' 2>/dev/null | sort)
-  echo "Выберите папку исходников прошивки:"
-  for i in "${!projects[@]}"; do printf '  %d) %s\n' "$((i+1))" "${projects[$i]}"; done
-  read -r -p "Ваш выбор: " c
-  if [[ "$c" =~ ^[0-9]+$ ]] && [ "$c" -ge 1 ] && [ "$c" -le "${#projects[@]}" ]; then BASE_DIR="${projects[$((c-1))]}"; fi
+# Приоритет — последний корректный проект; список показывается только при отсутствии сохранённого пути.
+if [ ! -d "$BASE_DIR" ] || [ ! -f "$BASE_DIR/Makefile" ]; then
+  src_count=$(find "/storage/emulated/0/Download/ESR_Project/firmware" -mindepth 1 -maxdepth 1 -type d -name 'ComponentTester-*' 2>/dev/null | wc -l)
+  if [ "$src_count" -eq 1 ]; then
+    BASE_DIR=$(find "/storage/emulated/0/Download/ESR_Project/firmware" -mindepth 1 -maxdepth 1 -type d -name 'ComponentTester-*' 2>/dev/null | head -n 1)
+  elif [ "$src_count" -gt 1 ]; then
+    mapfile -t projects < <(find "/storage/emulated/0/Download/ESR_Project/firmware" -mindepth 1 -maxdepth 1 -type d -name 'ComponentTester-*' 2>/dev/null | sort)
+    echo "Выберите папку исходников прошивки:"
+    for i in "${!projects[@]}"; do printf '  %d) %s\n' "$((i+1))" "${projects[$i]}"; done
+    read -r -p "Ваш выбор: " c
+    if [[ "$c" =~ ^[0-9]+$ ]] && [ "$c" -ge 1 ] && [ "$c" -le "${#projects[@]}" ]; then BASE_DIR="${projects[$((c-1))]}"; fi
+  fi
 fi
-[ -d "$BASE_DIR" ] || { echo "Ошибка: папка проекта не найдена: $BASE_DIR"; exit 1; }
+[ -d "$BASE_DIR" ] && [ -f "$BASE_DIR/Makefile" ] || { echo "Ошибка: папка проекта не найдена или нет Makefile: $BASE_DIR"; exit 1; }
 esr_set_active_project "$BASE_DIR" || { echo "Не удалось сохранить активный проект"; exit 1; }
 MAKEFILE="$BASE_DIR/Makefile"
 CONFIG_FILE=$(esr_config_for_mcu "$BASE_DIR")
