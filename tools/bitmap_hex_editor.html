@@ -14,7 +14,7 @@
 <div class="group"><h2>Преобразование и кодирование</h2>
 <label>Цветовой режим <button class="hint" data-help="mode">?</button></label><select id="mode"><option value="mono">Чёрно-белый 1 бит</option><option value="gray4">Серый 4 бита</option><option value="rgb565">Цвет RGB565 (16 бит)</option><option value="rgb888">Цвет RGB888 (24 бита)</option></select>
 <label>Порог чёрно-белого <button class="hint" data-help="threshold">?</button> <output id="thv">128</output></label><input id="threshold" type="range" min="0" max="255" value="128">
-<label>Порядок обхода <button class="hint" data-help="layout">?</button></label><select id="layout"><option value="row">По строкам, слева направо</option><option value="column">По столбцам, сверху вниз</option></select>
+<label>Порядок обхода <button class="hint" data-help="layout">?</button></label><select id="layout"><option value="row">По строкам, слева направо</option><option value="column">По столбцам, сверху вниз</option><option value="page8">LCD: страницы по 8 вертикальных пикселей</option></select>
 <label>Порядок битов в байте</label><select id="bitorder"><option value="msb">Старший бит первым (MSB)</option><option value="lsb">Младший бит первым (LSB)</option></select>
 <label>Порядок байтов для 16-битного цвета</label><select id="endian"><option value="be">Big-endian (старший байт первым)</option><option value="le">Little-endian (младший байт первым)</option></select>
 <label>Порядок цветовых каналов <button class="hint" data-help="channels">?</button></label><select id="channels"><option value="rgb">RGB</option><option value="bgr">BGR</option></select>
@@ -36,26 +36,45 @@
 const $=id=>document.getElementById(id), c=$('canvas'),ctx=c.getContext('2d',{willReadFrequently:true}),p=$('preview'),px=p.getContext('2d');
 let tool='pen',drawing=false,undoStack=[],lastBytes=null,lastName='bitmap_image.hex',lastBinary=null;
 const help={
-mode:['Цветовой режим','1 бит: один бит на пиксель, подходит для монохромных дисплеев. Серый 4 бита: 16 уровней яркости, два пикселя на байт. RGB565: 5 бит красного, 6 зелёного, 5 синего (2 байта на пиксель). RGB888: три байта на пиксель. Эти варианты не гарантируют совместимость с любым контроллером.'],
+mode:['Цветовой режим','1 бит: один бит на пиксель, подходит для монохромных дисплеев. Серый 4 бита: 16 уровней яркости, два пикселя на байт. RGB565: 5 бит красного, 6 зелёного, 5 синего (2 байта на пиксель). RGB888: три байта на пиксель. Эти варианты не гарантируют совместимость с любым контроллером. Режим LCD page8 доступен только для 1bpp.'],
 threshold:['Порог чёрно-белого','Пиксель с яркостью ниже порога становится чёрным, остальные — белым. Изменяйте порог, чтобы сохранить тонкие линии и детали после преобразования фотографии.'],
-layout:['Порядок обхода пикселей','По строкам: сначала вся верхняя строка, затем следующая. По столбцам: сначала весь левый столбец. Некоторые драйверы ожидают вертикальную упаковку страницами по 8 пикселей — этот режим пока не равен page-layout контроллеров PCD8544/ST7565.'],
+layout:['Порядок обхода пикселей','По строкам: сначала вся верхняя строка, затем следующая. По столбцам: сначала весь левый столбец. LCD page8 (только 1 бит): страницы по 8 вертикальных пикселей; внутри страницы идут столбцы слева направо, один байт на столбец. Порядок битов задаёт MSB/LSB. Это соответствует способу записи данных, найденному в драйверах PCD8544/ST7565, но не задаёт смещение, разворот, электрическую инициализацию или конкретную геометрию модуля.'],
 channels:['Порядок цветовых каналов','RGB — красный, зелёный, синий. BGR меняет местами красный и синий. Используйте только если этого требует формат массива или драйвер.'],
 export:['Форматы экспорта','C-массив — готовый текст uint8_t для вставки в исходник. HEX-байты — последовательность чисел 0xNN. Intel HEX — адресуемый файл .hex с контрольными суммами. BIN — сырые байты. Ни один из этих вариантов сам по себе не задаёт команды инициализации дисплея.']
 };
 function modal(title,body){$('helpTitle').textContent=title;$('helpBody').textContent=body;$('modal').classList.add('open')}
 document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{let x=help[b.dataset.help];modal(x[0],x[1])});
-$('globalHelp').onclick=()=>modal('Справка редактора','Создайте холст или импортируйте изображение. Рисуйте инструментами, настройте преобразование, затем нажмите «Сформировать HEX». Изменения выполняются локально в браузере. Размер холста ограничен 512×512. При импорте C/HEX-текста выполняется только загрузка как текста в поле результата — автоматический разбор исходных массивов не выполняется. Для реального LCD нужно точно знать ожидаемый формат битмапа в драйвере.');
+$('globalHelp').onclick=()=>modal('Справка редактора','Создайте холст или импортируйте изображение. Рисуйте инструментами, настройте преобразование, затем нажмите «Сформировать HEX». Изменения выполняются локально в браузере. Размер холста ограничен 512×512. При импорте C/HEX-текста выполняется только загрузка как текста в поле результата — автоматический разбор исходных массивов не выполняется. Для PCD8544/ST7565 доступен режим 1bpp LCD page8: байты идут страницами сверху вниз, в каждой странице — столбцы слева направо. Порядок вертикальных битов выбирается MSB/LSB. Проверьте полярность пикселя, ориентацию и смещение конкретного модуля перед использованием.');
 $('closeHelp').onclick=()=>$('modal').classList.remove('open');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('open')};
 function snapshot(){undoStack.push(ctx.getImageData(0,0,c.width,c.height));if(undoStack.length>30)undoStack.shift()}
 function resize(w,h,keep=false){w=Math.max(1,Math.min(512,Math.round(w)));h=Math.max(1,Math.min(512,Math.round(h)));let old=document.createElement('canvas');old.width=c.width;old.height=c.height;if(keep)old.getContext('2d').drawImage(c,0,0);c.width=w;c.height=h;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);if(keep)ctx.drawImage(old,0,0,w,h);$('w').value=w;$('h').value=h;render()}
 function render(){let im=ctx.getImageData(0,0,c.width,c.height),d=im.data,mode=$('mode').value,t=+$('threshold').value;let out=px.createImageData(c.width,c.height);for(let i=0;i<d.length;i+=4){let a=d[i+3],r=d[i],g=d[i+1],b=d[i+2],y=Math.round(.299*r+.587*g+.114*b);if($('alpha').checked&&a<128)r=g=b=0,y=0;if($('invert').checked){r=255-r;g=255-g;b=255-b;y=255-y}if(mode==='mono'){let v=y>=t?255:0;out.data.set([v,v,v,255],i)}else if(mode==='gray4'){let v=Math.round(y/17)*17;out.data.set([v,v,v,255],i)}else out.data.set([r,g,b,255],i)}px.putImageData(out,0,0);p.width=c.width;p.height=c.height;$('stats').textContent=c.width+'×'+c.height+' · '+mode+' · '+encodedSize()+' байт (оценка)'}
 function encodedSize(){let n=c.width*c.height,m=$('mode').value;return m==='mono'?Math.ceil(n/8):m==='gray4'?Math.ceil(n/2):n*(m==='rgb565'?2:3)}
 function getPixels(){let im=ctx.getImageData(0,0,c.width,c.height),d=im.data,arr=[];for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2],y=Math.round(.299*r+.587*g+.114*b);if($('alpha').checked&&d[i+3]<128)r=g=b=y=0;if($('invert').checked){r=255-r;g=255-g;b=255-b;y=255-y}arr.push({r,g,b,y})}if($('layout').value==='column'){let q=[];for(let x=0;x<c.width;x++)for(let y=0;y<c.height;y++)q.push(arr[y*c.width+x]);return q}return arr}
-function encode(){let pix=getPixels(),mode=$('mode').value,bytes=[],bit=0,cur=0,msb=$('bitorder').value==='msb',threshold=+$('threshold').value;
-if(mode==='mono'){for(let v of pix){let on=v.y>=threshold?1:0;if(msb)cur|=on<<(7-bit);else cur|=on<<bit;if(++bit===8){bytes.push(cur);bit=0;cur=0}}if(bit)bytes.push(cur)}
-else if(mode==='gray4'){for(let i=0;i<pix.length;i+=2){let a=Math.round(pix[i].y/17)&15,b=i+1<pix.length?Math.round(pix[i+1].y/17)&15:0;bytes.push(msb?(a<<4)|b:(b<<4)|a)}}
-else {for(let v of pix){let r=v.r,g=v.g,b=v.b;if($('channels').value==='bgr')[r,b]=[b,r];if(mode==='rgb565'){let n=((r>>3)<<11)|((g>>2)<<5)|(b>>3);bytes.push(...($('endian').value==='be'?[n>>8,n&255]:[n&255,n>>8]))}else bytes.push(r,g,b)}}
+function encode(){let pix=getPixels(),mode=$('mode').value,bytes=[],msb=$('bitorder').value==='msb',threshold=+$('threshold').value;
+if(mode==='mono'&&$('layout').value==='page8'){
+  for(let page=0;page<c.height;page+=8){
+    for(let x=0;x<c.width;x++){
+      let value=0;
+      for(let bit=0;bit<8;bit++){
+        let y=page+bit;if(y>=c.height)continue;
+        let pixel=pix[y*c.width+x],on=pixel.y>=threshold?1:0;
+        if(msb)value|=on<<(7-bit);else value|=on<<bit;
+      }
+      bytes.push(value);
+    }
+  }
+}else if(mode==='mono'){
+  let bit=0,cur=0;
+  for(let v of pix){let on=v.y>=threshold?1:0;if(msb)cur|=on<<(7-bit);else cur|=on<<bit;if(++bit===8){bytes.push(cur);bit=0;cur=0}}
+  if(bit)bytes.push(cur);
+}else if(mode==='gray4'){
+  for(let i=0;i<pix.length;i+=2){let a=Math.round(pix[i].y/17)&15,b=i+1<pix.length?Math.round(pix[i+1].y/17)&15:0;bytes.push(msb?(a<<4)|b:(b<<4)|a)}
+}else{
+  for(let v of pix){let r=v.r,g=v.g,b=v.b;if($('channels').value==='bgr')[r,b]=[b,r];if(mode==='rgb565'){let n=((r>>3)<<11)|((g>>2)<<5)|(b>>3);bytes.push(...($('endian').value==='be'?[n>>8,n&255]:[n&255,n>>8]))}else bytes.push(r,g,b)}
+}
 return bytes.map(x=>x&255)}
+
 function ihex(bytes){let lines=[],addr=0,upper=-1;for(let i=0;i<bytes.length;i+=16){let a=bytes.slice(i,i+16),hi=Math.floor(addr/65536);if(hi!==upper){upper=hi;let ext=[0,0,0,4,(hi>>8)&255,hi&255];let es=ext.reduce((x,v)=>x+v,0);ext.push((-es)&255);lines.push(':'+ext.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase())}let lo=addr&65535,sum=a.length+((lo>>8)&255)+(lo&255);for(let v of a)sum+=v;let rec=[a.length,(lo>>8)&255,lo&255,0,...a,(-sum)&255];lines.push(':'+rec.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase());addr+=a.length}lines.push(':00000001FF');return lines.join('\n')}
 function generate(){let b=encode(),fmt=$('export').value,name=($('symbol').value||'bitmap_image').replace(/[^a-zA-Z0-9_]/g,'_'),n=Math.max(1,Math.min(32,+$('perline').value||12));lastBytes=b;let text='';if(fmt==='c'){text='// '+c.width+'x'+c.height+' bitmap; '+$('mode').value+'\n#include <stdint.h>\nconst uint8_t '+name+'[] = {\n';for(let i=0;i<b.length;i+=n)text+='  '+b.slice(i,i+n).map(x=>'0x'+x.toString(16).padStart(2,'0')).join(', ')+(i+n<b.length?',':'')+'\n';text+='};\nconst uint16_t '+name+'_width = '+c.width+';\nconst uint16_t '+name+'_height = '+c.height+';\n'}else if(fmt==='hex'){for(let i=0;i<b.length;i+=n)text+=b.slice(i,i+n).map(x=>'0x'+x.toString(16).padStart(2,'0')).join(' ')+'\n'}else if(fmt==='ihex')text=ihex(b);else text='Бинарный файл: '+b.length+' байт. Нажмите «Скачать файл».';lastBinary=new Uint8Array(b);lastName=name+(fmt==='c'?'.h':fmt==='ihex'?'.hex':fmt==='bin'?'.bin':'.txt');$('output').value=text;$('resultInfo').textContent=b.length+' байт · '+lastName}
 function download(){if(!lastBytes){generate()}let fmt=$('export').value,blob;if(fmt==='bin')blob=new Blob([lastBinary],{type:'application/octet-stream'});else blob=new Blob([$('output').value],{type:'text/plain;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=lastName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
