@@ -156,23 +156,23 @@ out, i, found = [], 0, False
 while i < len(lines):
     line = lines[i]
     stripped = line.strip()
-    if re.match(r'^(//)?#if\\s+0\\b', stripped):
+    if re.match(r'^(//)?#if\s+0\b', stripped):
         block = [line]
         i += 1
-        while i < len(lines) and not re.match(r'^(//)?#endif\\b', lines[i].strip()):
+        while i < len(lines) and not re.match(r'^(//)?#endif\b', lines[i].strip()):
             block.append(lines[i]); i += 1
         if i < len(lines):
             block.append(lines[i]); i += 1
         block_text = ''.join(block)
-        has_target = re.search(r'#define\\s+' + re.escape(target) + r'\\b', block_text) is not None
-        has_lcd = re.search(r'#define\\s+LCD_[A-Z0-9]+', block_text) is not None
+        has_target = re.search(r'#define\s+' + re.escape(target) + r'\b', block_text) is not None
+        has_lcd = re.search(r'#define\s+LCD_[A-Z0-9]+', block_text) is not None
         if has_target:
             found = True
-            block = [re.sub(r'^\\s*//#if\\s+0', '#if 0', x) if re.match(r'^\\s*//#if\\s+0', x) else x for x in block]
-            block = [re.sub(r'^\\s*//#endif', '#endif', x) if re.match(r'^\\s*//#endif', x) else x for x in block]
+            block = [re.sub(r'^\s*//#if\s+0', '#if 0', x) if re.match(r'^\s*//#if\s+0', x) else x for x in block]
+            block = [re.sub(r'^\s*//#endif', '#endif', x) if re.match(r'^\s*//#endif', x) else x for x in block]
         elif has_lcd:
-            block = [re.sub(r'^(\\s*)#if\\s+0', r'\\1//#if 0', x) if re.match(r'^\\s*#if\\s+0', x) else x for x in block]
-            block = [re.sub(r'^(\\s*)#endif', r'\\1//#endif', x) if re.match(r'^\\s*#endif', x) else x for x in block]
+            block = [re.sub(r'^(\s*)#if\s+0', r'\1//#if 0', x) if re.match(r'^\s*#if\s+0', x) else x for x in block]
+            block = [re.sub(r'^(\s*)#endif', r'\1//#endif', x) if re.match(r'^\s*#endif', x) else x for x in block]
         out.extend(block)
         continue
     out.append(line); i += 1
