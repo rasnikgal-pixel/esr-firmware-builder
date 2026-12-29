@@ -45,7 +45,14 @@ run_in_debian() { proot-distro login debian -- bash -o pipefail -c "cd \"$DL_DIR
 
 while true; do
     clear
-    [ -f ~/esr_project/active_dir.txt ] && DL_DIR=$(cat ~/esr_project/active_dir.txt)
+    if [ -f "$HOME/esr_project/active_dir.txt" ]; then
+        IFS= read -r _saved_project < "$HOME/esr_project/active_dir.txt"
+        if [ -d "$_saved_project" ] && [ -f "$_saved_project/Makefile" ]; then
+            DL_DIR="$_saved_project"
+        else
+            echo -e "${YELLOW}⚠ Сохранённый проект недоступен; используется предыдущий корректный каталог.${NC}"
+        fi
+    fi
     FW_VER=$(grep -o "\"v[0-9.]*\"" "$DL_DIR/variables.h" 2>/dev/null | head -1 | tr -d "\"")
     [ -z "$FW_VER" ] && FW_VER="?"
     echo -e "${YELLOW}=========================================${NC}"
