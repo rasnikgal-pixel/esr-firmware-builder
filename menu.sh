@@ -60,10 +60,23 @@ while true; do
     echo "5) ПРОВЕРКА И ИНСТРУМЕНТЫ — диагностика и служебные функции"
     echo "6) ОБНОВЛЕНИЕ — исходники и версия программы"
     echo "0) Выход"
+    echo "? ) Справка по разделам"
     echo ""
     echo "Подсказка: если запускаете впервые, начните с пункта 2, затем 1."
     echo -n "Раздел: "
     read group
+    case "$group" in
+      \?)
+        echo "1 Сборка: создать HEX и EEP из активного проекта."
+        echo "2 Настройка: плата, MCU, частота, дисплей и функции."
+        echo "3 Прошивка: операции USBasp; запись требует отдельного подтверждения."
+        echo "4 Профили: резервные копии и перенос конфигураций."
+        echo "5 Проверка: диагностика, справка и инструменты."
+        echo "6 Обновление: исходники и программа."
+        echo "Внутри раздела введите ? в поле действия, чтобы увидеть подсказку."
+        read -p "Enter..."
+        continue ;;
+    esac
     case "$group" in
       1)
         echo "=== СБОРКА ==="
@@ -94,9 +107,19 @@ while true; do
         echo "3) Мастер пошаговой настройки"
         echo "4) Готовые профили настроек"
         echo "5) Сброс к заводским настройкам"
+        echo "6) Диагностика и определение дисплея (без записи)"
+        echo "? ) Справка по настройке"
         echo "0) Назад"
         read -p "Действие: " action
-        case "$action" in 1) ~/esr_project/firmware_editor.sh ;; 2) ~/esr_project/display_changer.sh ;; 3) ~/esr_project/setup_wizard.sh ;; 4) ~/esr_project/profile_presets.sh ;; 5) ~/esr_project/reset.sh ;; esac ;;
+        case "$action" in
+          1) ~/esr_project/firmware_editor.sh ;;
+          2) ~/esr_project/display_changer.sh ;;
+          3) ~/esr_project/setup_wizard.sh ;;
+          4) ~/esr_project/profile_presets.sh ;;
+          5) ~/esr_project/reset.sh ;;
+          6) bash ~/esr_project/display_diagnostic.sh ;;
+          \?) echo "Настройка меняет конфигурацию исходников. Перед импортом/сбросом создавайте копию. Диагностика дисплея — только чтение." ; read -p "Enter..." ;;
+        esac ;;
       3)
         echo "=== ПРОШИВКА И ПРОГРАММАТОР ==="
         echo "1) Прошить HEX/EEP в тестер"
