@@ -111,8 +111,8 @@ while true; do
     case $choice in
         1|2|3|4|5|6|7) show_display_help "$choice" ;;
         8) show_display_help 8 ;;
-        9) cp "$CONFIG_FILE" "$DL_DIR/config_328_edit.h"; echo "Файл скопирован в $DL_DIR/config_328_edit.h"; echo "Откройте его в DroidScript или другом редакторе."; read -p "Нажмите Enter..." ;;
-        10) if [ -f "$DL_DIR/config_328_edit.h" ]; then cp "$DL_DIR/config_328_edit.h" "$CONFIG_FILE"; echo "Файл $(basename "$CONFIG_FILE") обновлён."; else echo "Файл config_328_edit.h не найден в $DL_DIR"; fi; read -p "Нажмите Enter..." ;;
+        9) EDIT_FILE="$DL_DIR/$(basename "$CONFIG_FILE" .h)_edit.h"; cp -p "$CONFIG_FILE" "$EDIT_FILE" && echo "Копия для редактирования: $EDIT_FILE"; read -p "Нажмите Enter..." ;;
+        10) EDIT_FILE="$DL_DIR/$(basename "$CONFIG_FILE" .h)_edit.h"; if [ -f "$EDIT_FILE" ]; then mkdir -p "$HOME/esr_project/backups/display"; BK="$HOME/esr_project/backups/display/$(basename "$CONFIG_FILE").$(date +%Y%m%d_%H%M%S).bak"; if cp -p "$CONFIG_FILE" "$BK" && cp "$EDIT_FILE" "$CONFIG_FILE"; then echo "Обновлён $(basename "$CONFIG_FILE")."; echo "Резервная копия: $BK"; else [ -f "$BK" ] && cp -p "$BK" "$CONFIG_FILE"; echo "Ошибка импорта; исходный файл восстановлен."; fi; else echo "Файл $EDIT_FILE не найден в $DL_DIR"; fi; read -p "Нажмите Enter..." ;;
         0) break ;;
         *) sleep 1 ;;
     esac
