@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 source "$HOME/esr_project/project_context.sh"
 BASE_DIR=$(esr_project_dir) || exit 1
-CONFIG_FILE="$BASE_DIR/config.h"; MAKEFILE="$BASE_DIR/Makefile"; CONFIG_328="$BASE_DIR/config_328.h"
+CONFIG_FILE="$BASE_DIR/config.h"; MAKEFILE="$BASE_DIR/Makefile"; CONFIG_328=$(esr_config_for_mcu "$BASE_DIR")
 VERSION_FILE="$HOME/esr_project/version.txt"
 VER=$(cat "$VERSION_FILE" 2>/dev/null || echo "1")
 FWVER=$(grep -oE "Version_str\[\][^\"]*\"v[0-9.]+\"" "$BASE_DIR/variables.h" 2>/dev/null | grep -oE "v[0-9.]+" | head -1 | sed "s/^v//")
