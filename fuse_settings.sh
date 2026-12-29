@@ -151,8 +151,8 @@ write_preset() {
         local read_rc=$?
         printf '%s\n' "$readback"
         rlf=$(printf '%s\n' "$readback" | sed -nE 's/.*lfuse.*0x([0-9A-Fa-f]{2}).*/\\1/p' | tail -n1)
-        rhf=$(printf '%s\\n' "$readback" | sed -nE 's/.*hfuse.*0x([0-9A-Fa-f]{2}).*/\\1/p' | tail -n1)
-        ref=$(printf '%s\\n' "$readback" | sed -nE 's/.*efuse.*0x([0-9A-Fa-f]{2}).*/\\1/p' | tail -n1)
+        rhf=$(printf '%s\n' "$readback" | sed -nE 's/.*hfuse.*0x([0-9A-Fa-f]{2}).*/\1/p' | tail -n1)
+        ref=$(printf '%s\n' "$readback" | sed -nE 's/.*efuse.*0x([0-9A-Fa-f]{2}).*/\1/p' | tail -n1)
         if [ "$read_rc" -eq 0 ] && [[ "${rlf,,}" == "${lf,,}" && "${rhf,,}" == "${hf,,}" && "${ref,,}" == "${ef,,}" ]]; then
             echo -e "${GREEN}Проверка успешна: все три fuse совпадают с заданными значениями.${NC}"
         else
