@@ -254,6 +254,10 @@ while true; do
             echo -n "Имя для сохранения (Enter = backup_$(date +%H%M%S).hex): "
             read f
             [ -z "$f" ] && f="backup_$(date +%H%M%S).hex"
+            if [[ "$f" != "$(basename -- "$f")" || "$f" == "." || "$f" == ".." ]]; then
+                echo -e "${RED}✘ Допустимо только имя файла без путей и каталогов.${NC}"
+                read -p "Enter..."; continue
+            fi
             read_flash "$p" "$OUT_DIR/$f"
             read -p "Enter..." ;;
         7)
