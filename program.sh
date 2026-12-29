@@ -10,6 +10,8 @@ if [ -z "$AVR_PART" ]; then
 fi
 echo -e "${CYAN}Целевой AVR из активного проекта: $AVR_PART${NC}"
 LOG_FILE="$HOME/esr_project/logs/programmer.log"
+# Медленный ISP SCK для надёжной связи с MCU на низкой тактовой частоте.
+ISP_BITCLOCK="-B 125kHz"
 mkdir -p "$HOME/esr_project/logs"
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') | $1" >> "$LOG_FILE"; }
 # --- Автопроверка USBasp при запуске ---
@@ -22,7 +24,7 @@ if [ -z "$USB_DEV" ]; then
     sleep 2
 else
     _test_fd() {
-        AVRDUDE_ARGS="-c usbasp -p $AVR_PART -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1
+        AVRDUDE_ARGS="-c usbasp -p $AVR_PART $ISP_BITCLOCK -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1
     }
     _out=$(_test_fd)
     if echo "$_out" | grep -qi "Device signature"; then
@@ -30,8 +32,7 @@ else
         echo -e "${GREEN}✔ USBasp готов: $USB_DEV${NC}"
         sleep 1
     else
-        echo -e "${YELLOW}⚠ USBasp найден ($USB_DEV), но нет доступа.${NC}"
-        echo -e "${YELLOW}  Сейчас появится окно Android — нажмите «Разрешить».${NC}"
+        echo -e "${YELLOW}⚠ USBasp доступен, но MCU пока не ответил. Повторяю проверку после запроса разрешения Android.${NC}"
         termux-usb -r "$USB_DEV" >/dev/null 2>&1
         sleep 3
         for _try in 1 2 3; do
@@ -46,7 +47,7 @@ else
             echo -e "${GREEN}✔ USBasp готов: $USB_DEV${NC}"
             sleep 1
         else
-            echo -e "${RED}✘ Разрешение не выдано. Выполните вручную: termux-usb -r $USB_DEV${NC}"
+            echo -e "${RED}✘ Не удалось прочитать сигнатуру MCU. Проверьте питание, ISP-подключение и RESET.${NC}"
             sleep 3
         fi
     fi
@@ -64,7 +65,7 @@ detect_programmer() {
     # This tool currently supports USBasp only. Never probe with an empty USB device.
     [ -n "$USB_DEV" ] || { echo "не найден"; return 1; }
     local out
-    out=$(AVRDUDE_ARGS="-c usbasp -p $AVR_PART -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
+    out=$(AVRDUDE_ARGS="-c usbasp -p $AVR_PART $ISP_BITCLOCK -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
     if echo "$out" | grep -qi "Device signature"; then
         echo "usbasp"
         return 0
@@ -171,13 +172,13 @@ read -r confirm
 # 4) Прошивка
 echo -e "${YELLOW}Прошивка...${NC}"
 if [ -n "$HEX_FILE" ] && [ -n "$EEP_FILE" ]; then
-    AVRDUDE_ARGS="-c $p -p $AVR_PART -U flash:w:$HEX_FILE:a -U eeprom:w:$EEP_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
+    AVRDUDE_ARGS="-c $p -p $AVR_PART $ISP_BITCLOCK -U flash:w:$HEX_FILE:a -U eeprom:w:$EEP_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "program_both $HEX_FILE $EEP_FILE via $p"
 elif [ -n "$HEX_FILE" ]; then
-    AVRDUDE_ARGS="-c $p -p $AVR_PART -U flash:w:$HEX_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
+    AVRDUDE_ARGS="-c $p -p $AVR_PART $ISP_BITCLOCK -U flash:w:$HEX_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "program_flash $HEX_FILE via $p"
 else
-    AVRDUDE_ARGS="-c $p -p $AVR_PART -U eeprom:w:$EEP_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
+    AVRDUDE_ARGS="-c $p -p $AVR_PART $ISP_BITCLOCK -U eeprom:w:$EEP_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "program_eeprom $EEP_FILE via $p"
 fi
 
