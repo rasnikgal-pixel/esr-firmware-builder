@@ -150,7 +150,7 @@ write_preset() {
         readback=$(run_avrdude -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h 2>&1)
         local read_rc=$?
         printf '%s\n' "$readback"
-        rlf=$(printf '%s\n' "$readback" | sed -nE 's/.*lfuse.*0x([0-9A-Fa-f]{2}).*/\\1/p' | tail -n1)
+        rlf=$(printf '%s\n' "$readback" | sed -nE 's/.*lfuse.*0x([0-9A-Fa-f]{2}).*/\1/p' | tail -n1)
         rhf=$(printf '%s\n' "$readback" | sed -nE 's/.*hfuse.*0x([0-9A-Fa-f]{2}).*/\1/p' | tail -n1)
         ref=$(printf '%s\n' "$readback" | sed -nE 's/.*efuse.*0x([0-9A-Fa-f]{2}).*/\1/p' | tail -n1)
         if [ "$read_rc" -eq 0 ] && [[ "${rlf,,}" == "${lf,,}" && "${rhf,,}" == "${hf,,}" && "${ref,,}" == "${ef,,}" ]]; then
