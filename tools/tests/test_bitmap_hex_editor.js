@@ -31,13 +31,13 @@ function run(opts, w, h, data) {
 const white = () => px(255), black = () => px(0);
 
 assert.deepStrictEqual(run({mode:'mono',layout:'row',bitorder:'msb'},8,1,
-  [white(),black(),white(),black(),black(),black(),black(),white()]), [0x91]);
+  [white(),black(),white(),black(),black(),black(),black(),white()]), [0xa1]);
 assert.deepStrictEqual(run({mode:'mono',layout:'row',bitorder:'lsb'},8,1,
-  [white(),black(),white(),black(),black(),black(),black(),white()]), [0x89]);
+  [white(),black(),white(),black(),black(),black(),black(),white()]), [0x85]);
 
 // 8x8: lit pixels at (x=0,y=0), (0,7), and (1,1).
 const grid = Array.from({length:64}, (_,i) => black());
-grid[0] = white(); grid[7] = white(); grid[1*8+1] = white();
+grid[0] = white(); grid[7*8] = white(); grid[1*8+1] = white();
 assert.deepStrictEqual(run({mode:'mono',layout:'page8',bitorder:'msb'},8,8,grid),
   [0x81,0x40,0,0,0,0,0,0]);
 assert.deepStrictEqual(run({mode:'mono',layout:'page8',bitorder:'lsb'},8,8,grid),
