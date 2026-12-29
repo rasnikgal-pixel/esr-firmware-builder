@@ -203,9 +203,12 @@ while true; do
             echo -e "${CYAN}Выбор .hex:${NC}"
             if ! select_file "hex"; then read -p "Enter..."; continue; fi
             HEX_FILE="$SELECTED_FILE"
-            echo -e "${CYAN}Выбор .eep:${NC}"
-            if ! select_file "eep"; then read -p "Enter..."; continue; fi
-            EEP_FILE="$SELECTED_FILE"
+            EEP_FILE="${HEX_FILE%.hex}.eep"
+            if [ ! -s "$EEP_FILE" ]; then
+                echo -e "${RED}✘ Для $(basename "$HEX_FILE") нет одноимённого EEP. Прошивка отменена.${NC}"
+                read -p "Enter..."; continue
+            fi
+            echo -e "${GREEN}✔ Связанная пара: $(basename "$HEX_FILE") + $(basename "$EEP_FILE")${NC}"
             p=$(detect_programmer)
             if [ "$p" == "не найден" ]; then echo -e "${RED}✘ Программатор не найден${NC}"; read -p "Enter..."; continue; fi
             program_both "$p" "$HEX_FILE" "$EEP_FILE"
