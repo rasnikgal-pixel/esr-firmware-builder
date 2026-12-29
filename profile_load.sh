@@ -20,6 +20,13 @@ done
 tar -xzf "$archive" -C "$tmp"
 [ -f "$tmp/Makefile" ] && [ -f "$tmp/config.h" ] || { echo "Архив профиля неполный."; exit 1; }
 cp "$tmp"/Makefile "$tmp"/config.h "$BASE_DIR/"
+# Remove MCU configs absent from the selected profile so a previous board\x27s
+# configuration cannot silently remain active. The complete project backup
+# above preserves every existing config before this cleanup.
+shopt -s nullglob
+for current in "$BASE_DIR"/config_*.h; do
+  [ -f "$tmp/$(basename "$current")" ] || rm -f "$current"
+done
 for f in "$tmp"/config_*.h "$tmp"/colors.h; do [ -f "$f" ] && cp "$f" "$BASE_DIR/"; done
 echo "Профиль $name загружен в $BASE_DIR"
 echo "Резервная копия: $backup/current-project.tar.gz"
