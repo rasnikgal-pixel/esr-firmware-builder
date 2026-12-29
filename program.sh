@@ -160,6 +160,14 @@ fi
 echo -e "${GREEN}✔ Программатор: $p${NC}"
 echo ""
 
+# 4) Защита и подтверждение записи
+[ "$p" = "usbasp" ] && [ -n "$USB_DEV" ] || { echo -e "${RED}✘ Запись заблокирована: требуется USBasp с USB-разрешением.${NC}"; exit 1; }
+[ -z "$HEX_FILE" ] || [ -s "$HEX_FILE" ] || { echo -e "${RED}✘ HEX отсутствует или пуст.${NC}"; exit 1; }
+[ -z "$EEP_FILE" ] || [ -s "$EEP_FILE" ] || { echo -e "${RED}✘ EEP отсутствует или пуст.${NC}"; exit 1; }
+echo -n "Для подтверждения записи в микроконтроллер введите WRITE: "
+read -r confirm
+[ "$confirm" = "WRITE" ] || { echo "Запись отменена."; exit 1; }
+
 # 4) Прошивка
 echo -e "${YELLOW}Прошивка...${NC}"
 if [ -n "$HEX_FILE" ] && [ -n "$EEP_FILE" ]; then
