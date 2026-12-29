@@ -2,16 +2,20 @@
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; NC="\033[0m"
 VERSION=$(cat "$HOME/esr-firmware-builder/version.txt" 2>/dev/null || cat "$HOME/esr_project/version.txt" 2>/dev/null || echo "1.0")
 DL_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
+[ -f "$HOME/esr_project/active_dir.txt" ] && DL_DIR=$(cat "$HOME/esr_project/active_dir.txt")
 OUT_DIR="/storage/emulated/0/Download"
 BACKUP_DIR="/data/data/com.termux/files/home/esr_project/backups"
+AVR_PART=$(sed -n 's/^[[:space:]]*PARTNO[[:space:]]*=[[:space:]]*//p' "$DL_DIR/Makefile" 2>/dev/null | head -n1 | tr -d '\\r')
 # --- Автопроверка USBasp при запуске ---
 USB_DEV=$(termux-usb -l 2>/dev/null | grep -oE '/dev/bus/usb/[0-9]+/[0-9]+' | head -1)
 export USB_DEV
-if [ -z "$USB_DEV" ]; then
+if [ -z "$AVR_PART" ]; then
+    echo -e "${YELLOW}⚠ PARTNO не найден в активном Makefile; предварительная проверка USBasp пропущена.${NC}"
+elif [ -z "$USB_DEV" ]; then
     echo -e "${YELLOW}⚠ USBasp не обнаружен. Подключите программатор через OTG.${NC}"
     sleep 2
 else
-    _out=$(AVRDUDE_ARGS="-c usbasp -p m328p -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
+    _out=$(AVRDUDE_ARGS="-c usbasp -p $AVR_PART -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
     if echo "$_out" | grep -qi "Device signature"; then
         echo -e "${GREEN}✔ USBasp готов: $USB_DEV${NC}"
         sleep 1
@@ -20,7 +24,7 @@ else
         echo -e "${YELLOW}  Сейчас появится окно Android — нажмите «Разрешить».${NC}"
         termux-usb -r "$USB_DEV" >/dev/null 2>&1
         sleep 3
-        _out=$(AVRDUDE_ARGS="-c usbasp -p m328p -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
+        _out=$(AVRDUDE_ARGS="-c usbasp -p $AVR_PART -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
         if echo "$_out" | grep -qi "Device signature"; then
             echo -e "${GREEN}✔ USBasp готов: $USB_DEV${NC}"
             sleep 1
