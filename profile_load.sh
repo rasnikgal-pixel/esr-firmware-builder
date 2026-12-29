@@ -14,13 +14,11 @@ mkdir -p "$backup"
 # Собираем только существующие файлы проекта; архив должен быть непустым
 # и содержать обязательные Makefile/config.h до любых изменений.
 shopt -s nullglob
-backup_files=("$BASE_DIR/Makefile" "$BASE_DIR/config.h" "$BASE_DIR"/config_*.h "$BASE_DIR/colors.h")
-backup_files=( "${backup_files[@]/#/$BASE_DIR/}" )
-backup_files=( "${backup_files[@]##$BASE_DIR/}" )
-[[ -f "$BASE_DIR/Makefile" && -f "$BASE_DIR/config.h" ]] || {
-  echo "В активном проекте нет Makefile или config.h; загрузка отменена." >&2
-  exit 1
-}
+backup_files=(Makefile config.h)
+[[ -f "$BASE_DIR/colors.h" ]] && backup_files+=(colors.h)
+for current in "$BASE_DIR"/config_*.h; do
+  [[ -f "$current" ]] && backup_files+=("$(basename "$current")")
+done
 tar -czf "$backup/current-project.tar.gz" -C "$BASE_DIR" -- "${backup_files[@]}" || {
   echo "Не удалось создать резервную копию; проект не изменён." >&2
   exit 1
