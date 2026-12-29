@@ -34,7 +34,7 @@ echo ""
 
 
 # Теперь сборка идёт прямо из Download
-run_in_debian() { proot-distro login debian -- bash -c "cd \"$DL_DIR\" && $1"; }
+run_in_debian() { proot-distro login debian -- bash -o pipefail -c "cd \"$DL_DIR\" && $1"; }
 
 while true; do
     clear
@@ -81,7 +81,7 @@ echo "22) Проверить исходники прошивки (перед с�
     case $choice in
         21) ~/esr_project/update_sources.sh ;;
         22) ~/esr_project/check_sources.sh ;;
-        1) echo -e "${GREEN}Сборка...${NC}"; run_in_debian "make"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART_NAME=$(~/esr_project/generate_name.sh); cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/${SMART_NAME}.hex" 2>/dev/null; cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/${SMART_NAME}.eep" 2>/dev/null; echo -e "${GREEN}Готово: ${SMART_NAME}.hex${NC}"; else echo -e "${RED}ОШИБКА СБОРКИ${NC}"; fi; read -p "Enter..." ;;
+        1) echo -e "${GREEN}Сборка...${NC}"; run_in_debian "make clean && make"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART_NAME=$(~/esr_project/generate_name.sh); cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/${SMART_NAME}.hex" 2>/dev/null; cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/${SMART_NAME}.eep" 2>/dev/null; echo -e "${GREEN}Готово: ${SMART_NAME}.hex${NC}"; else echo -e "${RED}ОШИБКА СБОРКИ${NC}"; fi; read -p "Enter..." ;;
         2) ~/esr_project/firmware_editor.sh ;;
         3) ~/esr_project/display_changer.sh ;;
         4) ~/esr_project/program.sh ;;
@@ -102,7 +102,7 @@ echo "22) Проверить исходники прошивки (перед с�
         19) ~/esr_project/hardware_programmer.sh ;;
         20)
             echo -e "${YELLOW}Быстрая сборка...${NC}"
-            proot-distro login debian -- bash -c "cd '$DL_DIR' && make clean && make 2>&1 | tail -n 20"
+            proot-distro login debian -- bash -o pipefail -c "cd '$DL_DIR' && make clean && make 2>&1 | tail -n 20"
             if [ $? -eq 0 ]; then
                 ~/esr_project/size_check.sh
                 SMART=$(~/esr_project/generate_name.sh)
