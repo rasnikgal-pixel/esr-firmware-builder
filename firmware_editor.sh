@@ -114,7 +114,7 @@ set_board() {
         if grep -q -- "-DSTRIP_GRID_BOARD" "$MAKEFILE"; then
             sed -i 's/-DSTRIP_GRID_BOARD[=0-9]*/-DSTRIP_GRID_BOARD='"$v"'/' "$MAKEFILE"
         else
-            sed -i '/^[[:space:]]*CFLAGS[[:space:]]*+=[[:space:]]*-DF_CPU/i\\CFLAGS += -DSTRIP_GRID_BOARD='"$v" "$MAKEFILE"
+            sed -i '/^[[:space:]]*CFLAGS[[:space:]]*+=[[:space:]]*-DF_CPU/i\CFLAGS += -DSTRIP_GRID_BOARD='"$v" "$MAKEFILE"
         fi
         echo "✔ Плата: Strip Grid (вариант $v)"
         if [ "$v" = "34" ]; then
