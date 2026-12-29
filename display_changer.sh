@@ -12,7 +12,7 @@ save_file() { mkdir -p "$HOME/esr_project/backups/display"; cp -p "$CONFIG_FILE"
 
 get_current_display() {
     prepare_file
-    if grep -q "^#define[[:space:]]*LCD_ST7735" "$TMP_FILE"; then echo "ST7735"
+    if grep -q "^[[:space:]]*#define[[:space:]]*LCD_ST7735" "$TMP_FILE"; then echo "ST7735"
     elif grep -q "^#define[[:space:]]*LCD_HD44780" "$TMP_FILE"; then echo "HD44780"
     elif grep -q "^#define[[:space:]]*LCD_ILI9341" "$TMP_FILE"; then echo "ILI9341"
     elif grep -q "^#define[[:space:]]*LCD_SSD1306" "$TMP_FILE"; then echo "SSD1306"
@@ -29,7 +29,7 @@ while true; do
     echo -e "Текущий дисплей: ${CYAN}$(get_current_display)${NC}"
     echo "========================================="
     echo "1) Экспорт $(basename "$CONFIG_FILE") для редактирования"
-    echo "2) Импорт отредактированного config_328.h"
+    echo "2) Импорт отредактированного $(basename "$CONFIG_FILE")"
     echo "3) Справка по дисплеям"
     echo "0) Назад"
     echo -n "Выберите действие: "
@@ -44,8 +44,15 @@ while true; do
             ;;
         2)
             if [ -f "$EDIT_FILE" ]; then
-                cp "$EDIT_FILE" "$CONFIG_FILE"
-                echo "Файл $(basename "$CONFIG_FILE") обновлён из отредактированного."
+                mkdir -p "$HOME/esr_project/backups/display"
+                BK="$HOME/esr_project/backups/display/$(basename "$CONFIG_FILE").$(date +%Y%m%d_%H%M%S).bak"
+                if cp -p "$CONFIG_FILE" "$BK" && cp "$EDIT_FILE" "$CONFIG_FILE"; then
+                    echo "Файл $(basename "$CONFIG_FILE") обновлён."
+                    echo "Резервная копия: $BK"
+                else
+                    [ -f "$BK" ] && cp -p "$BK" "$CONFIG_FILE"
+                    echo "Ошибка импорта. Исходная конфигурация восстановлена."
+                fi
             else
                 echo "Файл $EDIT_FILE не найден. Сначала сделайте экспорт (пункт 1)."
             fi
