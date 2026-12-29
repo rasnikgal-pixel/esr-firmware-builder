@@ -167,11 +167,17 @@ case "$fin" in
   1)
     read -p "Имя профиля: " pname
     if [ -n "$pname" ]; then
-      PROF_DIR="$HOME/esr_project/profiles"; mkdir -p "$PROF_DIR"
-      cp "$CFG" "$PROF_DIR/${pname}_config.h"
-      cp "$BASE/config_328.h" "$PROF_DIR/${pname}_config_328.h" 2>/dev/null
-      cp "$MK" "$PROF_DIR/${pname}_Makefile"
-      echo -e "${G}✔ Профиль '$pname' сохранён в $PROF_DIR${N}"
+      if [[ "$pname" =~ ^[A-Za-z0-9_-]{1,48}$ ]]; then
+        PROF_DIR="$HOME/esr_project/profiles"; mkdir -p "$PROF_DIR"
+        tmp=$(mktemp -d)
+        cp "$BASE"/Makefile "$BASE"/config*.h "$BASE"/colors.h "$tmp/" 2>/dev/null || true
+        if [ -f "$tmp/config.h" ] && [ -f "$tmp/Makefile" ]; then
+          printf 'profile=%s\\nsource_dir=%s\\nsaved_at=%s\\n' "$pname" "$BASE" "$(date -Iseconds 2>/dev/null || date)" > "$tmp/profile.meta"
+          tar -czf "$PROF_DIR/$pname.tar.gz" -C "$tmp" .
+          echo -e "${G}✔ Профиль '$pname' сохранён как полный архив${N}"
+        else echo -e "${R}Не удалось собрать полный профиль.${N}"; fi
+        rm -rf "$tmp"
+      else echo -e "${R}Допустимы латинские буквы, цифры, _ и - (до 48 символов).${N}"; fi
     else
       echo -e "${R}Имя не задано — профиль не сохранён.${N}"
     fi
