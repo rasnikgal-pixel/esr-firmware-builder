@@ -127,7 +127,7 @@ while true; do
         read -p "Действие: " action
         case "$action" in
           1) ~/esr_project/update_sources.sh ;;
-          2) echo "Обновление с GitHub..."; cd "$HOME/esr-firmware-builder" && git fetch origin && git reset --hard origin/main; echo "Команда обновления завершена."; read -p "Enter..." ;;
+          2) cd "$HOME/esr-firmware-builder" || { echo "Папка репозитория не найдена."; read -p "Enter..."; break; }; CURRENT_BRANCH=$(git branch --show-current); if [ -z "$CURRENT_BRANCH" ]; then echo "Не удалось определить ветку."; else echo "Будет обновлена только ветка: $CURRENT_BRANCH"; echo "Локальные незакоммиченные изменения будут потеряны."; read -p "Продолжить? (y/N): " confirm; case "$confirm" in y|Y) git fetch origin && git reset --hard "origin/$CURRENT_BRANCH" && echo "✔ Обновлено."; esac; fi; read -p "Enter..." ;;
         esac ;;
       0) exit 0 ;;
       *) echo "Нет такого раздела."; sleep 1 ;;
