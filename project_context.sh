@@ -3,6 +3,14 @@
 ESR_HOME="${HOME}/esr_project"
 ESR_DEFAULT_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
 
+esr_set_active_project() {
+    local dir="$1" target="${HOME}/esr_project/active_dir.txt" tmp
+    [ -d "$dir" ] && [ -f "$dir/Makefile" ] || { echo "Некорректная папка проекта: $dir" >&2; return 1; }
+    mkdir -p "${HOME}/esr_project" || return 1
+    tmp=$(mktemp "${target}.XXXXXX") || return 1
+    printf '%s\\n' "$dir" > "$tmp" && mv -f "$tmp" "$target" || { rm -f "$tmp"; return 1; }
+}
+
 esr_project_dir() {
     local dir=""
     if [ -n "${ESR_PROJECT_DIR:-}" ]; then
