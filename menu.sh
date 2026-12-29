@@ -43,94 +43,93 @@ while true; do
     [ -z "$FW_VER" ] && FW_VER="?"
     echo -e "${YELLOW}=========================================${NC}"
     echo -e "${YELLOW}   ESR Firmware Builder  v${VERSION}${NC}"
-    prog=$(cat "$HOME/esr_project/programmer.txt" 2>/dev/null)
     echo -e "   Прошивка: ${GREEN}${FW_VER}${NC}  (${DL_DIR##*/})"
-    PROG_SHOW=$(cat "$HOME/esr_project/programmer.txt" 2>/dev/null); [ -z "$PROG_SHOW" ] && PROG_SHOW="не выбран (автодетект)"; echo -e "   Программатор: ${GREEN}${PROG_SHOW}${NC}"
-    if [ -n "$USB_DEV" ]; then echo -e "   USBasp: ${GREEN}готов ($USB_DEV)${NC}"; else echo -e "   USBasp: ${RED}не найден${NC}"; fi
+    PROG_SHOW=$(cat "$HOME/esr_project/programmer.txt" 2>/dev/null); [ -z "$PROG_SHOW" ] && PROG_SHOW="не выбран (автодетект)"
+    echo -e "   Программатор: ${GREEN}${PROG_SHOW}${NC}"
+    if [ -n "$USB_DEV" ]; then echo -e "   USBasp: ${GREEN}подключён${NC}"; else echo -e "   USBasp: ${RED}не найден${NC}"; fi
     echo -e "${YELLOW}=========================================${NC}"
     ~/esr_project/check_update.sh; _upd=$?; [ "$_upd" = "42" ] && exit 0
-    echo "1) Собрать прошивку (из Download) -> Download"
-    echo "2) РЕДАКТОР ПРОШИВКИ (язык, частота, опции)"
-    echo "3) НАСТРОЙКА ДИСПЛЕЯ (тип, пины, справка)"
-    echo "4) Прошить тестер (avrdude, USBasp)"
-    echo "5) Сохранить профиль настроек"
-    echo "6) Загрузить профиль настроек"
-    echo "7) Сбросить на заводские настройки"
-    echo "8) Создать резервную копию config.h"
-    echo "9) Войти в Debian (ручное редактирование)"
-    echo "10) Настройка фьюз-битов"
-    echo "11) Проверка проекта"
-    echo "12) Определить чип"
-    echo "13) Готовые профили"
-    echo "14) Очистка временных файлов"
-    echo "15) Проверка целостности config.h"
-    echo "16) Экспорт/импорт настроек"
-    echo "17) Создать полный бэкап (esr_full_backup.tar.gz)"
-    echo "18) Установить/обновить из бэкапа"
-    echo "19) Программатор и железо (Flash/EEPROM/fuse)"
-    echo "20) Быстрая сборка (clean + make + size + hex)"
-echo "21) Обновить исходники прошивки (заменить все файлы)"
-echo "22) Проверить исходники прошивки (перед сборкой)"
-    echo "23) Выбрать папку прошивки (${DL_DIR##*/})"
-    echo "24) Обновить с GitHub (принудительно)"
-    echo "25) Мастер настройки прошивки (пошаговый)"
-    echo "26) ChipID Plus (проверка подлинности МК)"
-    echo "0) Выйти из приложения"
-    echo -n "Выберите действие: "
-    read choice
-    case $choice in
-        21) ~/esr_project/update_sources.sh ;;
-        22) ~/esr_project/check_sources.sh ;;
-        1) echo -e "${GREEN}Сборка... ${NC}"; run_in_debian "make clean && make"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART_NAME=$(~/esr_project/generate_name.sh); if [ -s "$DL_DIR/ComponentTester.hex" ] && [ -s "$DL_DIR/ComponentTester.eep" ]; then cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/$SMART_NAME.hex" && cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/$SMART_NAME.eep" && echo -e "${GREEN}Готова пара: $SMART_NAME.hex + $SMART_NAME.eep${NC}"; else echo -e "${RED}Нет полной пары HEX/EEP — файлы не экспортированы${NC}"; fi; else echo -e "${RED}ОШИБКА СБОРКИ${NC}"; fi; read -p "Enter..." ;;
-        2) ~/esr_project/firmware_editor.sh ;;
-        3) ~/esr_project/display_changer.sh ;;
-        4) ~/esr_project/program.sh ;;
-        5) ~/esr_project/profile_save.sh ;;
-        6) ~/esr_project/profile_load.sh ;;
-        7) ~/esr_project/reset.sh ;;
-        8) TIMESTAMP=$(date +%Y%m%d_%H%M%S); cp "$DL_DIR/config.h" "$HOME/esr_project/backups/config_$TIMESTAMP.h"; echo "Копия сохранена"; sleep 2 ;;
-        9) proot-distro login debian ;;
-        10) ~/esr_project/fuse_settings.sh ;;
-        11) ~/esr_project/project_check.sh ;;
-        12) ~/esr_project/chip_detect.sh ;;
-        13) ~/esr_project/profile_presets.sh ;;
-        14) ~/esr_project/cleanup.sh ;;
-        15) ~/esr_project/config_check.sh ;;
-        16) ~/esr_project/export_import.sh ;;
-        17) ~/esr_project/make_backup.sh ;;
-        18) ~/esr_project/install_or_update.sh ;;
-        19) ~/esr_project/hardware_programmer.sh ;;
-        20)
-            echo -e "${YELLOW}Быстрая сборка...${NC}"
-            proot-distro login debian -- bash -o pipefail -c "cd '$DL_DIR' && make clean && make 2>&1 | tail -n 20"
-            if [ $? -eq 0 ]; then
-                ~/esr_project/size_check.sh
-                SMART=$(~/esr_project/generate_name.sh)
-                if [ -s "$DL_DIR/ComponentTester.hex" ] && [ -s "$DL_DIR/ComponentTester.eep" ]; then cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/$SMART.hex" && cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/$SMART.eep" && echo -e "${GREEN}Готова пара: $SMART.hex + $SMART.eep${NC}"; else echo -e "${RED}Нет полной пары HEX/EEP — файлы не экспортированы${NC}"; fi
-                echo -e "${GREEN}✔ Готово: ${SMART}.hex${NC}"
-            else
-                echo -e "${RED}✘ Ошибка сборки${NC}"
-            fi
-            read -p "Enter..." ;;
-        23)
-            mapfile -t dirs < <(find /storage/emulated/0/Download/ESR_Project/firmware -maxdepth 1 -type d -name "ComponentTester-*" | sort)
-            echo "Выберите папку:"
-        i=1; for d in "${dirs[@]}"; do v=${d##*/}; v=${v#ComponentTester-}; echo "  $i) $v"; i=$((i+1)); done
-            read -p "Выбор: " n
-            if [[ "$n" =~ ^[0-9]+$ ]] && [ $n -ge 1 ] && [ $n -le ${#dirs[@]} ]; then
-                echo "${dirs[$((n-1))]}" > ~/esr_project/active_dir.txt
-                echo "Выбрано: ${dirs[$((n-1))]##*/}"
-            fi
-            sleep 1 ;;
-        24)
-            echo -e "${CYAN}Обновление с GitHub...${NC}"
-            cd /data/data/com.termux/files/home/esr-firmware-builder && git fetch origin && git reset --hard origin/main 2>&1 | tail -5
-            echo -e "${GREEN}✔ Обновлено до последней версии с GitHub${NC}"
-            read -p "Enter..." ;;
-        25) ~/esr_project/setup_wizard.sh ;;
-        26) ~/esr_project/chipid_check.sh ;;
-        0) exit 0 ;;
-        *) sleep 1 ;;
+    echo "1) СБОРКА — создать HEX и EEPROM"
+    echo "2) НАСТРОЙКА — плата, процессор, дисплей и функции"
+    echo "3) ПРОШИВКА — запись в тестер и программатор"
+    echo "4) ПРОФИЛИ И БЭКАПЫ — сохранить или восстановить настройки"
+    echo "5) ПРОВЕРКА И ИНСТРУМЕНТЫ — диагностика и служебные функции"
+    echo "6) ОБНОВЛЕНИЕ — исходники и версия программы"
+    echo "0) Выход"
+    echo ""
+    echo "Подсказка: если запускаете впервые, начните с пункта 2, затем 1."
+    echo -n "Раздел: "
+    read group
+    case "$group" in
+      1)
+        echo "=== СБОРКА ==="
+        echo "1) Обычная сборка (clean + make)"
+        echo "2) Быстрая сборка (clean + make + проверка размера)"
+        echo "3) Выбрать папку исходников"
+        echo "4) Проверить исходники перед сборкой"
+        echo "0) Назад"
+        read -p "Действие: " action
+        case "$action" in
+          1) echo -e "${GREEN}Сборка...${NC}"; run_in_debian "make clean && make"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART_NAME=$(~/esr_project/generate_name.sh); if [ -s "$DL_DIR/ComponentTester.hex" ] && [ -s "$DL_DIR/ComponentTester.eep" ]; then cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/$SMART_NAME.hex" && cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/$SMART_NAME.eep" && echo -e "${GREEN}Готова пара: $SMART_NAME.hex + $SMART_NAME.eep${NC}"; else echo -e "${RED}Нет полной пары HEX/EEP — файлы не экспортированы${NC}"; fi; else echo -e "${RED}ОШИБКА СБОРКИ${NC}"; fi; read -p "Enter..." ;;
+          2) echo -e "${YELLOW}Быстрая сборка...${NC}"; proot-distro login debian -- bash -o pipefail -c "cd '$DL_DIR' && make clean && make 2>&1 | tail -n 20"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART=$(~/esr_project/generate_name.sh); if [ -s "$DL_DIR/ComponentTester.hex" ] && [ -s "$DL_DIR/ComponentTester.eep" ]; then cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/$SMART.hex" && cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/$SMART.eep" && echo -e "${GREEN}Готова пара: $SMART.hex + $SMART.eep${NC}"; else echo -e "${RED}Нет полной пары HEX/EEP — файлы не экспортированы${NC}"; fi; else echo -e "${RED}Ошибка сборки${NC}"; fi; read -p "Enter..." ;;
+          3) mapfile -t dirs < <(find /storage/emulated/0/Download/ESR_Project/firmware -maxdepth 1 -type d -name "ComponentTester-*" | sort); echo "Папки прошивки:"; i=1; for d in "${dirs[@]}"; do echo "  $i) ${d##*/}"; i=$((i+1)); done; read -p "Номер: " n; if [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 1 ] && [ "$n" -le "${#dirs[@]}" ]; then echo "${dirs[$((n-1))]}" > ~/esr_project/active_dir.txt; echo "Выбрано: ${dirs[$((n-1))]}"; fi; read -p "Enter..." ;;
+          4) ~/esr_project/check_sources.sh ;;
+        esac ;;
+      2)
+        echo "=== НАСТРОЙКА ==="
+        echo "1) Редактор: язык, частота и функции"
+        echo "2) Дисплей: тип и справочная информация"
+        echo "3) Мастер пошаговой настройки"
+        echo "4) Готовые профили настроек"
+        echo "5) Сброс к заводским настройкам"
+        echo "0) Назад"
+        read -p "Действие: " action
+        case "$action" in 1) ~/esr_project/firmware_editor.sh ;; 2) ~/esr_project/display_changer.sh ;; 3) ~/esr_project/setup_wizard.sh ;; 4) ~/esr_project/profile_presets.sh ;; 5) ~/esr_project/reset.sh ;; esac ;;
+      3)
+        echo "=== ПРОШИВКА И ПРОГРАММАТОР ==="
+        echo "1) Прошить HEX/EEP в тестер"
+        echo "2) Расширенные операции: Flash, EEPROM и fuse"
+        echo "3) Настройка fuse-битов (для опытных)"
+        echo "4) Определить подключённый микроконтроллер"
+        echo "0) Назад"
+        read -p "Действие: " action
+        case "$action" in 1) ~/esr_project/program.sh ;; 2) ~/esr_project/hardware_programmer.sh ;; 3) ~/esr_project/fuse_settings.sh ;; 4) ~/esr_project/chip_detect.sh ;; esac ;;
+      4)
+        echo "=== ПРОФИЛИ И РЕЗЕРВНЫЕ КОПИИ ==="
+        echo "1) Сохранить профиль настроек"
+        echo "2) Загрузить профиль настроек"
+        echo "3) Создать резервную копию конфигурации"
+        echo "4) Экспорт / импорт настроек"
+        echo "5) Создать полный архив проекта"
+        echo "6) Восстановить / обновить из архива"
+        echo "0) Назад"
+        read -p "Действие: " action
+        case "$action" in
+          1) ~/esr_project/profile_save.sh ;; 2) ~/esr_project/profile_load.sh ;;
+          3) TIMESTAMP=$(date +%Y%m%d_%H%M%S); mkdir -p "$BACKUP_DIR"; cp "$DL_DIR/config.h" "$BACKUP_DIR/config_$TIMESTAMP.h" && echo "Копия сохранена: $BACKUP_DIR/config_$TIMESTAMP.h"; read -p "Enter..." ;;
+          4) ~/esr_project/export_import.sh ;; 5) ~/esr_project/make_backup.sh ;; 6) ~/esr_project/install_or_update.sh ;;
+        esac ;;
+      5)
+        echo "=== ПРОВЕРКА И ИНСТРУМЕНТЫ ==="
+        echo "1) Общая проверка проекта"
+        echo "2) Проверка конфигурации"
+        echo "3) ChipID Plus — проверка микроконтроллера"
+        echo "4) Очистка временных файлов"
+        echo "5) Войти в Debian (ручной режим)"
+        echo "0) Назад"
+        read -p "Действие: " action
+        case "$action" in 1) ~/esr_project/project_check.sh ;; 2) ~/esr_project/config_check.sh ;; 3) ~/esr_project/chipid_check.sh ;; 4) ~/esr_project/cleanup.sh ;; 5) proot-distro login debian ;; esac ;;
+      6)
+        echo "=== ОБНОВЛЕНИЕ ==="
+        echo "1) Обновить исходники прошивки"
+        echo "2) Принудительно обновить программу с GitHub"
+        echo "0) Назад"
+        read -p "Действие: " action
+        case "$action" in
+          1) ~/esr_project/update_sources.sh ;;
+          2) echo "Обновление с GitHub..."; cd "$HOME/esr-firmware-builder" && git fetch origin && git reset --hard origin/main; echo "Команда обновления завершена."; read -p "Enter..." ;;
+        esac ;;
+      0) exit 0 ;;
+      *) echo "Нет такого раздела."; sleep 1 ;;
     esac
-        echo "Справка: hex = код прошивки (Flash), шить всегда (program.sh пункт 1); eep = калибровка/настройки (EEPROM), шить при смене версии или после калибровки (пункт 3)."
 done
