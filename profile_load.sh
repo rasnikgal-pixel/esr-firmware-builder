@@ -18,8 +18,14 @@ trap 'rm -rf "$tmp"' EXIT
 # человекочитаемый вывод tar. Извлечение выполняется вручную только в tmp.
 command -v python3 >/dev/null 2>&1 || { echo "Для безопасной проверки архива требуется Python 3."; exit 1; }
 if ! python3 - "$archive" "$tmp" <<'PYPROFILE'
-import os, sys, tarfile, pathlib
+import os, sys, tarfile
 archive, destination = sys.argv[1:3]
+MAX_FILES = 128
+MAX_FILE_SIZE = 16 * 1024 * 1024
+MAX_TOTAL_SIZE = 64 * 1024 * 1024
+MAX_ARCHIVE_SIZE = 64 * 1024 * 1024
+if os.path.getsize(archive) > MAX_ARCHIVE_SIZE:
+    raise SystemExit("сжатый архив превышает лимит 64 MiB")
 allowed = {"Makefile", "config.h", "colors.h", "profile.meta"}
 seen = set()
 try:
@@ -27,6 +33,9 @@ try:
         members = tf.getmembers()
         if not members:
             raise ValueError("архив пуст")
+        if len(members) > MAX_FILES + 1:
+            raise ValueError("слишком много объектов в архиве (лимит 128 файлов)")
+        total_size = 0
         for m in members:
             name = m.name
             if not name or "\\x00" in name or any(ord(c) < 32 for c in name):
@@ -45,8 +54,11 @@ try:
             seen.add(normalized)
             if not m.isfile():
                 raise ValueError("ссылки, каталоги и специальные файлы запрещены: " + repr(name))
-            if m.size < 0 or m.size > 16 * 1024 * 1024:
-                raise ValueError("недопустимый размер файла: " + repr(name))
+            if m.size < 0 or m.size > MAX_FILE_SIZE:
+                raise ValueError("размер файла превышает лимит 16 MiB: " + repr(name))
+            total_size += m.size
+            if total_size > MAX_TOTAL_SIZE:
+                raise ValueError("суммарный распакованный размер превышает лимит 64 MiB")
         if not {"Makefile", "config.h"}.issubset(seen):
             raise ValueError("архив должен содержать Makefile и config.h")
         for m in members:
