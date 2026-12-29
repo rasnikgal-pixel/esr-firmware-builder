@@ -126,11 +126,19 @@ case "$what" in
         ;;
 esac
 case "$what" in
-    2|3)
+    2)
         echo -e "${CYAN}Выберите .eep:${NC}"
         if ! select_file "eep"; then read -p "Enter..."; exit 1; fi
         EEP_FILE="$SELECTED_FILE"
         echo -e "${GREEN}✔ Выбран: $(basename "$EEP_FILE")${NC}"
+        ;;
+    3)
+        EEP_FILE="${HEX_FILE%.hex}.eep"
+        if [ ! -s "$EEP_FILE" ]; then
+            echo -e "${RED}✘ Для $(basename "$HEX_FILE") нет одноимённого EEP. Выбор другой пары отменён.${NC}"
+            read -p "Enter..."; exit 1
+        fi
+        echo -e "${GREEN}✔ Найдена связанная пара: $(basename "$HEX_FILE") + $(basename "$EEP_FILE")${NC}"
         ;;
 esac
 [ -z "$HEX_FILE" ] && [ -z "$EEP_FILE" ] && { echo "Отмена"; read -p "Enter..."; exit 0; }
