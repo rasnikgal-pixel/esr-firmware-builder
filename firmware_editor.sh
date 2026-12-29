@@ -389,6 +389,7 @@ elif [ "$src_count" -gt 1 ]; then
   if [[ "$c" =~ ^[0-9]+$ ]] && [ "$c" -ge 1 ] && [ "$c" -le "${#projects[@]}" ]; then BASE_DIR="${projects[$((c-1))]}"; fi
 fi
 [ -d "$BASE_DIR" ] || { echo "Ошибка: папка проекта не найдена: $BASE_DIR"; exit 1; }
+esr_set_active_project "$BASE_DIR" || { echo "Не удалось сохранить активный проект"; exit 1; }
 MAKEFILE="$BASE_DIR/Makefile"
 CONFIG_FILE=$(esr_config_for_mcu "$BASE_DIR")
 CONFIG_328="$CONFIG_FILE"
