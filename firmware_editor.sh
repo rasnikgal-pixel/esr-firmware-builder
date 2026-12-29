@@ -542,7 +542,7 @@ while true; do
         21) toggle_define "SW_SCHOTTKY_BJT" "Диод Шоттки"; sleep 1 ;;
         22) toggle_define "SW_C_BE" "Ёмкость Б-Э"; sleep 1 ;;
         23) ~/esr_project/hardware_options.sh ;;
-        26) ~/esr_project/interface_options.sh ;;
+        24) ~/esr_project/interface_options.sh ;;
         25) ~/esr_project/firmware_editor_extra.sh ;;
         27) ~/esr_project/precision_editor.sh ;;
         28) build_firmware ;;
@@ -566,15 +566,6 @@ while true; do
                 4) mass_toggle "disable_all"; sleep 3 ;;
                 0) ;;
             esac ;;
-        8)
-            toggle_define "SW_SELFTEST" "Калибровка"
-            ;;
-        8)
-            toggle_define "SW_SELFTEST" "Калибровка"
-            ;;
-        8)
-            toggle_define "SW_SELFTEST" "Калибровка"
-            ;;
         8)
             toggle_define "SW_SELFTEST" "Калибровка"
             ;;
