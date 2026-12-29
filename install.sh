@@ -10,6 +10,32 @@ echo "========================================="
 echo "  ESR Firmware Builder v3.3 — установка"
 echo "========================================="
 
+# Запрашиваем разрешение Android на доступ к общему хранилищу ДО установки.
+echo "== Доступ к памяти Android =="
+if ! command -v termux-setup-storage >/dev/null 2>&1; then
+    echo "✘ Команда termux-setup-storage не найдена."
+    echo "Установите актуальный Termux из F-Droid или GitHub и повторите запуск."
+    exit 1
+fi
+termux-setup-storage
+echo ""
+echo "Разрешите Termux доступ к фото, видео и файлам в системном окне Android."
+echo "Проверяю доступ к Download..."
+storage_ok=0
+for attempt in $(seq 1 30); do
+    if [ -d "$HOME/storage/shared" ] && [ -d "/storage/emulated/0/Download" ] && [ -r "/storage/emulated/0/Download" ] && [ -w "/storage/emulated/0/Download" ]; then
+        storage_ok=1
+        break
+    fi
+    sleep 1
+done
+if [ "$storage_ok" -ne 1 ]; then
+    echo "✘ Доступ к общей памяти не получен."
+    echo "Разрешите доступ в настройках Android для Termux, затем повторите команду установки."
+    exit 1
+fi
+echo "✔ Доступ к общей памяти получен."
+
 if [ ! -w /storage/emulated/0/Download ]; then
     echo "⚠ Нет доступа к /storage/emulated/0/Download."
     echo "  Открой Termux -> Storage -> Все файлы (разреши доступ)."
