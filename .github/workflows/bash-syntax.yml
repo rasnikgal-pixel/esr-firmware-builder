@@ -1,0 +1,24 @@
+name: Shell syntax checks
+on:
+  push:
+    branches:
+      - fix/isolated-board-build-profiles
+  pull_request:
+    branches:
+      - fix/isolated-board-build-profiles
+jobs:
+  bash-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate every shell script
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=( *.sh )
+          (("${#files[@]}" > 0))
+          for file in "${files[@]}"; do
+            echo "Checking $file"
+            bash -n "$file"
+          done
