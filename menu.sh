@@ -5,7 +5,7 @@ DL_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
 [ -f "$HOME/esr_project/active_dir.txt" ] && DL_DIR=$(cat "$HOME/esr_project/active_dir.txt")
 OUT_DIR="/storage/emulated/0/Download"
 BACKUP_DIR="/data/data/com.termux/files/home/esr_project/backups"
-AVR_PART=$(sed -n 's/^[[:space:]]*PARTNO[[:space:]]*=[[:space:]]*//p' "$DL_DIR/Makefile" 2>/dev/null | head -n1 | tr -d '\\r')
+AVR_PART=$(sed -n 's/^[[:space:]]*PARTNO[[:space:]]*=[[:space:]]*//p' "$DL_DIR/Makefile" 2>/dev/null | head -n1 | tr -d '\r')
 # --- Автопроверка USBasp при запуске ---
 USB_DEV=$(termux-usb -l 2>/dev/null | grep -oE '/dev/bus/usb/[0-9]+/[0-9]+' | head -1)
 export USB_DEV
