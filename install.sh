@@ -83,7 +83,7 @@ echo "== 6/8 esr_project =="
 mkdir -p "$P"
 cp "$B"/*.sh "$P/" 2>/dev/null || true
 cp "$B"/*.py "$P/" 2>/dev/null || true
-cp "$B"/config.h "$B"/functions.h "$B"/variables.h "$B"/main.c "$B"/user.c "$B"/var_english.h "$B"/README.md "$P/" 2>/dev/null || true
+cp "$B"/config.h "$B"/functions.h "$B"/variables.h "$B"/main.c "$B"/user.c "$B"/var_english.h "$B"/README.md "$B"/DOCUMENTATION_RU.md "$P/" 2>/dev/null || true
 cp "$B/version.txt" "$P/version.txt"
 echo "usbasp" > "$P/programmer.txt"
 chmod +x "$P"/*.sh "$B"/*.sh 2>/dev/null || true
