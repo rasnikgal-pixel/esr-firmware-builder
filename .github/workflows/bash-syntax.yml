@@ -26,3 +26,5 @@ jobs:
       - name: Test active LCD detection parser
         shell: bash
         run: bash tests/test_display_detection.sh
+      - name: Test profile archive validation
+        run: python3 tests/test_profile_archive_validate.py
