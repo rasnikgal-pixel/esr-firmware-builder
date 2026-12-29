@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-BASE_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
-[ -f ~/esr_project/active_dir.txt ] && BASE_DIR=$(cat ~/esr_project/active_dir.txt)
+source "$HOME/esr_project/project_context.sh"
+BASE_DIR=$(esr_project_dir) || exit 1
 CONFIG_FILE="$BASE_DIR/config.h"; MAKEFILE="$BASE_DIR/Makefile"; CONFIG_328="$BASE_DIR/config_328.h"
 VERSION_FILE="$HOME/esr_project/version.txt"
 VER=$(cat "$VERSION_FILE" 2>/dev/null || echo "1")
