@@ -128,9 +128,10 @@ while true; do
         echo "3) ChipID Plus — проверка микроконтроллера"
         echo "4) Очистка временных файлов"
         echo "5) Войти в Debian (ручной режим)"
+        echo "6) Подробная помощь для начинающих"
         echo "0) Назад"
         read -p "Действие: " action
-        case "$action" in 1) ~/esr_project/project_check.sh ;; 2) ~/esr_project/config_check.sh ;; 3) ~/esr_project/chipid_check.sh ;; 4) ~/esr_project/cleanup.sh ;; 5) proot-distro login debian ;; esac ;;
+        case "$action" in 1) ~/esr_project/project_check.sh ;; 2) ~/esr_project/config_check.sh ;; 3) ~/esr_project/chipid_check.sh ;; 4) ~/esr_project/cleanup.sh ;; 5) proot-distro login debian ;; 6) ~/esr_project/beginner_guide.sh ;; esac ;;
       6)
         echo "=== ОБНОВЛЕНИЕ ==="
         echo "1) Обновить исходники прошивки"
