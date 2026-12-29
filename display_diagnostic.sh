@@ -6,7 +6,18 @@ BASE_DIR=$(esr_project_dir) || exit 1
 CONFIG_FILE=$(esr_config_for_mcu "$BASE_DIR") || exit 1
 MAKEFILE="$BASE_DIR/Makefile"
 [ -f "$CONFIG_FILE" ] || { echo "Не найдена конфигурация: $CONFIG_FILE"; exit 1; }
-active_lcd=$(grep -E '^[[:space:]]*#define[[:space:]]+LCD_[A-Z0-9]+' "$CONFIG_FILE" | head -n1 | sed -E 's/.*#define[[:space:]]+(LCD_[A-Z0-9]+).*/\1/')
+# Игнорируем содержимое отключённых #if 0 блоков, иначе справка может
+# показать первый попавшийся, но фактически неактивный драйвер.
+active_lcd=$(awk '
+  /^[[:space:]]*#if[[:space:]]+0([[:space:]]|$)/ { disabled++; next }
+  /^[[:space:]]*#endif/ { if (disabled > 0) disabled--; next }
+  disabled == 0 && /^[[:space:]]*#define[[:space:]]+LCD_[A-Z0-9]+([[:space:]]|$)/ {
+    name=$2
+    sub(/^#define[[:space:]]+/, "", name)
+    print name
+    exit
+  }
+' "$CONFIG_FILE")
 board=$(sed -n 's/^[[:space:]]*STRIP_GRID_BOARD[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" | head -n1 | tr -d '\r')
 [ -n "$board" ] || board="No Strip Grid"
 while true; do
