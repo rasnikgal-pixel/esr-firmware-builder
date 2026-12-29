@@ -359,6 +359,8 @@ build_firmware() {
     echo -n "Enter — собирать здесь, или введите другой путь: "
     read -r src
     [ -n "$src" ] && BASE_DIR="$src"
+    if [ ! -d "$BASE_DIR" ] || [ ! -f "$BASE_DIR/Makefile" ]; then echo -e "${RED}✘ Некорректная папка проекта: $BASE_DIR${NC}"; read -p "Enter..."; return 1; fi
+    esr_set_active_project "$BASE_DIR" || { echo -e "${RED}✘ Не удалось сохранить последний проект${NC}"; read -p "Enter..."; return 1; }
     proot-distro login debian -- bash -o pipefail -c "cd '$BASE_DIR' && make -j4 2>&1 | tee /dev/stderr | tail -n 30"
     if [ $? -eq 0 ] && [ -s "$BASE_DIR/ComponentTester.hex" ] && [ -s "$BASE_DIR/ComponentTester.eep" ]; then
         ~/esr_project/size_check.sh
