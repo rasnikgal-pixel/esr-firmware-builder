@@ -1,7 +1,10 @@
 #!/data/data/com.termux/files/usr/bin/bash
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
-CONFIG_FILE="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/config_328.h"
+source "$HOME/esr_project/project_context.sh"
+BASE_DIR=$(esr_project_dir) || exit 1
+CONFIG_FILE=$(esr_config_for_mcu "$BASE_DIR")
 DL_DIR="/storage/emulated/0/Download"
+[ -f "$CONFIG_FILE" ] || { echo "Не найдена конфигурация процессора: $CONFIG_FILE"; exit 1; }
 
 get_current_display() {
     if grep -q "^#define[[:space:]]*LCD_ST7735" "$CONFIG_FILE"; then echo "ST7735 (1.8\" TFT)"
@@ -19,7 +22,7 @@ show_display_help() {
     case $num in
         1) echo -e "${CYAN}HD44780 (16x2 текстовый)${NC}"
            echo "Интерфейс: 4-бит параллельный."
-           echo "Пины по умолчанию (config_328.h):"
+           echo "Пины по умолчанию ($(basename "$CONFIG_FILE")):"
            echo "  DB4-DB7 -> PD0-PD3"
            echo "  RS -> PD4"
            echo "  E -> PD5"
@@ -27,7 +30,7 @@ show_display_help() {
            echo "Особенности: самый простой и дешёвый, но только текст." ;;
         2) echo -e "${CYAN}ST7735 (1.8\" TFT)${NC}"
            echo "Интерфейс: 4-проводный SPI (bit-bang)."
-           echo "Пины по умолчанию (config_328.h):"
+           echo "Пины по умолчанию ($(basename "$CONFIG_FILE")):"
            echo "  /RES -> PD4"
            echo "  /CS -> PD5"
            echo "  D/C -> PD3"
@@ -39,7 +42,7 @@ show_display_help() {
            echo "Отличается от обычного ST7735 тем, что поддерживает не все SPI-команды." ;;
         4) echo -e "${CYAN}ILI9341 (2.4\" TFT)${NC}"
            echo "Интерфейс: 4-проводный SPI или 8-бит параллельный."
-           echo "Пины по умолчанию (config_328.h):"
+           echo "Пины по умолчанию ($(basename "$CONFIG_FILE")):"
            echo "  /RES -> PD4"
            echo "  /CS -> PD5"
            echo "  D/C -> PD3"
@@ -48,7 +51,7 @@ show_display_help() {
            echo "Особенности: цветной, 240x320." ;;
         5) echo -e "${CYAN}SSD1306 (OLED 128x64)${NC}"
            echo "Интерфейс: I2C или SPI."
-           echo "Пины по умолчанию (config_328.h):"
+           echo "Пины по умолчанию ($(basename "$CONFIG_FILE")):"
            echo "  /RES -> PD4"
            echo "  /CS -> PD5"
            echo "  D/C -> PD3"
@@ -57,7 +60,7 @@ show_display_help() {
            echo "Особенности: монохромный, маленький, но очень контрастный." ;;
         6) echo -e "${CYAN}ST7565R (LCD 128x64)${NC}"
            echo "Интерфейс: SPI."
-           echo "Пины по умолчанию (config_328.h):"
+           echo "Пины по умолчанию ($(basename "$CONFIG_FILE")):"
            echo "  /RES -> PD0"
            echo "  /CS1 -> PD5"
            echo "  A0 -> PD1"
@@ -66,7 +69,7 @@ show_display_help() {
            echo "Особенности: монохромный, часто используется в ESR-тестерах." ;;
         7) echo -e "${CYAN}PCD8544 (Nokia 5110)${NC}"
            echo "Интерфейс: SPI."
-           echo "Пины по умолчанию (config_328.h):"
+           echo "Пины по умолчанию ($(basename "$CONFIG_FILE")):"
            echo "  /RES -> PD4"
            echo "  /SCE -> PD5"
            echo "  D/C -> PD3"
@@ -74,7 +77,7 @@ show_display_help() {
            echo "  SDIN -> PD1"
            echo "Особенности: монохромный, 84x48." ;;
         8) echo -e "${CYAN}Инструкция по смене дисплея${NC}"
-           echo "1. Экспортируйте config_328.h (пункт 11)."
+           echo "1. Экспортируйте $(basename "$CONFIG_FILE") (пункт 11)."
            echo "2. Откройте скачанный файл в любом редакторе на телефоне."
            echo "3. Раскомментируйте нужный блок (#if 0 -> #if 1 или уберите //)."
            echo "4. Закомментируйте старый блок."
@@ -100,8 +103,8 @@ while true; do
     echo "6) Справка: ST7565R (LCD)"
     echo "7) Справка: PCD8544 (Nokia)"
     echo "8) Инструкция по смене дисплея"
-    echo "9) Экспорт config_328.h для редактирования"
-    echo "10) Импорт отредактированного config_328.h"
+    echo "9) Экспорт $(basename "$CONFIG_FILE") для редактирования"
+    echo "10) Импорт отредактированного $(basename "$CONFIG_FILE")"
     echo "0) Назад"
     echo -n "Выберите действие: "
     read choice
@@ -109,7 +112,7 @@ while true; do
         1|2|3|4|5|6|7) show_display_help "$choice" ;;
         8) show_display_help 8 ;;
         9) cp "$CONFIG_FILE" "$DL_DIR/config_328_edit.h"; echo "Файл скопирован в $DL_DIR/config_328_edit.h"; echo "Откройте его в DroidScript или другом редакторе."; read -p "Нажмите Enter..." ;;
-        10) if [ -f "$DL_DIR/config_328_edit.h" ]; then cp "$DL_DIR/config_328_edit.h" "$CONFIG_FILE"; echo "Файл config_328.h обновлён."; else echo "Файл config_328_edit.h не найден в $DL_DIR"; fi; read -p "Нажмите Enter..." ;;
+        10) if [ -f "$DL_DIR/config_328_edit.h" ]; then cp "$DL_DIR/config_328_edit.h" "$CONFIG_FILE"; echo "Файл $(basename "$CONFIG_FILE") обновлён."; else echo "Файл config_328_edit.h не найден в $DL_DIR"; fi; read -p "Нажмите Enter..." ;;
         0) break ;;
         *) sleep 1 ;;
     esac
