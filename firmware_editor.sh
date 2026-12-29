@@ -93,33 +93,46 @@ set_board() {
     echo "1) No Strip Grid (штатная)"
     echo "2) Strip Grid = 1 (RES=PD4, A0=PD3, SCL=PD2, SI=PD1)"
     echo "3) Strip Grid = 5 (RES=PD2, A0=PD1, SCL=PD3, SI=PD4, T5)"
-    echo -n "Выбор: "; read -r b
     echo "4) Strip Grid = 34 (WL12864/ST7567: A0=PD3, RST=PD4, SCL=PD2, SI=PD1, CS=GND)"
+    echo -n "Выбор: "; read -r b
     case "$b" in
       2|3|4)
-        local v=5; [ "$b" = "2" ] && v=1; [ "$b" = "4" ] && v=34
-        sed -i 's/^#\?STRIP_GRID_BOARD.*/STRIP_GRID_BOARD = '"$v"'/' "$MAKEFILE"
-        grep -q -- "-DSTRIP_GRID_BOARD" "$MAKEFILE" && sed -i 's/-DSTRIP_GRID_BOARD[=0-9]*/-DSTRIP_GRID_BOARD='"$v"'/' "$MAKEFILE" || sed -i '/^CFLAGS += -DF_CPU/i\CFLAGS += -DSTRIP_GRID_BOARD='"$v" "$MAKEFILE"
+        local v=5
+        [ "$b" = "2" ] && v=1
+        [ "$b" = "4" ] && v=34
+        sed -i 's/^[[:space:]]*#\\?STRIP_GRID_BOARD.*/STRIP_GRID_BOARD = '"$v"'/' "$MAKEFILE"
+        if grep -q -- "-DSTRIP_GRID_BOARD" "$MAKEFILE"; then
+            sed -i 's/-DSTRIP_GRID_BOARD[=0-9]*/-DSTRIP_GRID_BOARD='"$v"'/' "$MAKEFILE"
+        else
+            sed -i '/^[[:space:]]*CFLAGS[[:space:]]*+=[[:space:]]*-DF_CPU/i\\CFLAGS += -DSTRIP_GRID_BOARD='"$v" "$MAKEFILE"
+        fi
         echo "✔ Плата: Strip Grid (вариант $v)"
-        echo "⚠ На Strip Grid PD4 занят LCD_SI — внешний частотомер (T0/PD4) без доработки недоступен."
-        echo "⚠ Если экран бледный/тёмный — попробуйте FLAG_RATIO_45 в ST7565R.c."
-        if [ "$b" = "4" ]; then
-            local c328="$CONFIG_328"
-            if grep -q "^// #define LCD_RATIO_45" "$c328" 2>/dev/null; then
-                echo -n "Экран бледный? Включить LCD_RATIO_45 (ratio 4.5)? [y/N]: "; read -r r
-                case "$r" in y|Y|д|Д) sed -i "s|^// #define LCD_RATIO_45|#define LCD_RATIO_45|" "$c328"; echo "OK LCD_RATIO_45";; *) echo "ratio 6.5";; esac
-            fi
+        if [ "$v" = "34" ]; then
+            echo "Пины: A0=PD3, RESET=PD4, SCL=PD2, SI=PD1, CS=GND."
+            echo "Настройки дисплея Strip Grid 34 оставлены без изменений."
+        else
+            echo "⚠ На Strip Grid PD4 занят LCD_SI — внешний частотомер (T0/PD4) без доработки недоступен."
         fi
         ;;
-      *)
-        sed -i 's/^STRIP_GRID_BOARD.*/#STRIP_GRID_BOARD = 5/' "$MAKEFILE"
+      1)
+        sed -i 's/^[[:space:]]*STRIP_GRID_BOARD[[:space:]]*=.*/#STRIP_GRID_BOARD = 5/' "$MAKEFILE"
         sed -i '/-DSTRIP_GRID_BOARD/d' "$MAKEFILE"
         echo "✔ Плата: No Strip Grid"
+        ;;
+      *)
+        echo "Отмена: конфигурация платы не изменена."
         ;;
     esac
     sleep 1
 }
-get_board() { grep -q "^STRIP_GRID_BOARD" "$MAKEFILE" && echo "[Strip Grid]" || echo "[No Strip Grid]"; }
+get_board() {
+    local variant
+    variant=$(sed -n 's/^[[:space:]]*STRIP_GRID_BOARD[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" | head -n1 | tr -d '\\r')
+    case "$variant" in
+        1|5|34) echo "[Strip Grid $variant]" ;;
+        *) echo "[No Strip Grid]" ;;
+    esac
+}
 set_mcu() {
     local mcu="$1"; local partno="$2"; local desc="$3"
     sed -i "s/^MCU[[:space:]]*=.*/MCU = $mcu/" "$MAKEFILE"
@@ -128,8 +141,7 @@ set_mcu() {
 }
 
 get_mcu() {
-    grep "^MCU[[:space:]]*=" "$MAKEFILE" | head -n 1 | sed 's/.*=[[:space:]]*//' | tr -d '
-'
+    sed -n 's/^[[:space:]]*MCU[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" | head -n 1 | tr -d '\\r'
 }
 
 set_display() {
