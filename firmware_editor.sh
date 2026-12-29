@@ -21,7 +21,7 @@ get_lang() {
     elif grep -q "^#define[[:space:]]*UI_ITALIAN" "$TMP_FILE"; then echo "Итальянский"
     else echo "Неизвестно"; fi
 }
-get_freq() { grep "^FREQ" "$MAKEFILE" | sed "s/FREQ[[:space:]]*=[[:space:]]*//" | head -n 1; }
+get_freq() { sed -n 's/^[[:space:]]*FREQ[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" | head -n 1 | tr -d '\\r'; }
 get_display() {
     # Проверяем только активные (не внутри #if 0) блоки
     local active=""
@@ -333,26 +333,43 @@ build_firmware() {
     echo -n "Enter — собирать здесь, или введите другой путь: "
     read -r src
     [ -n "$src" ] && BASE_DIR="$src"
-    proot-distro login debian -- bash -c "cd '$BASE_DIR' && make -j4 2>&1 | tail -n 30"
-    if [ $? -eq 0 ]; then
+    proot-distro login debian -- bash -o pipefail -c "cd '$BASE_DIR' && make -j4 2>&1 | tee /dev/stderr | tail -n 30"
+    if [ $? -eq 0 ] && [ -s "$BASE_DIR/ComponentTester.hex" ] && [ -s "$BASE_DIR/ComponentTester.eep" ]; then
         ~/esr_project/size_check.sh
         local smart=$(~/esr_project/generate_name.sh)
-        cp "$BASE_DIR/ComponentTester.hex" "/storage/emulated/0/Download/${smart}.hex" 2>/dev/null
-        cp "$BASE_DIR/ComponentTester.eep" "/storage/emulated/0/Download/${smart}.eep" 2>/dev/null
-        echo -e "${GREEN}✔ Готово: ${smart}.hex${NC}"
+        if cp -f "$BASE_DIR/ComponentTester.hex" "/storage/emulated/0/Download/${smart}.hex" &&
+           cp -f "$BASE_DIR/ComponentTester.eep" "/storage/emulated/0/Download/${smart}.eep" &&
+           cp -f "$BASE_DIR/ComponentTester.hex" "/storage/emulated/0/Download/ComponentTester.hex" &&
+           cp -f "$BASE_DIR/ComponentTester.eep" "/storage/emulated/0/Download/ComponentTester.eep"; then
+            echo -e "${GREEN}✔ Готово: HEX + EEP сохранены в Download (именованная и базовая пары).${NC}"
+        else
+            echo -e "${RED}✘ Сборка прошла, но экспорт пары HEX/EEP не удался.${NC}"
+        fi
     else
-        echo -e "${RED}✘ Ошибка сборки${NC}"
+        echo -e "${RED}✘ Ошибка сборки или отсутствует HEX/EEP; экспорт отменён.${NC}"
     fi
     read -p "Enter..."
 }
 
 source ~/esr_project/help_main.sh
-src_count=$(ls -d "/storage/emulated/0/Download/ESR_Project/firmware"/ComponentTester-* 2>/dev/null | wc -l)
-if [ "$src_count" -eq 1 ]; then BASE_DIR=$(ls -d "/storage/emulated/0/Download/ESR_Project/firmware"/ComponentTester-* 2>/dev/null | head -n 1); echo "Папка исходников: $BASE_DIR"
-else
-  echo "Выберите папку исходников прошивки:"; i=1; ls -d "/storage/emulated/0/Download/ESR_Project/firmware"/ComponentTester-* 2>/dev/null | sort | while read d; do echo "  $i) $d"; i=$((i+1)); done
-  read -p "Ваш выбор: " c; sel=$(ls -d "/storage/emulated/0/Download/ESR_Project/firmware"/ComponentTester-* 2>/dev/null | sort | sed -n "${c}p"); [ -n "$sel" ] && BASE_DIR="$sel"
+src_count=$(find "/storage/emulated/0/Download/ESR_Project/firmware" -mindepth 1 -maxdepth 1 -type d -name 'ComponentTester-*' 2>/dev/null | wc -l)
+if [ "$src_count" -eq 1 ]; then
+  BASE_DIR=$(find "/storage/emulated/0/Download/ESR_Project/firmware" -mindepth 1 -maxdepth 1 -type d -name 'ComponentTester-*' 2>/dev/null | head -n 1)
+elif [ "$src_count" -gt 1 ]; then
+  mapfile -t projects < <(find "/storage/emulated/0/Download/ESR_Project/firmware" -mindepth 1 -maxdepth 1 -type d -name 'ComponentTester-*' 2>/dev/null | sort)
+  echo "Выберите папку исходников прошивки:"
+  for i in "${!projects[@]}"; do printf '  %d) %s\\n' "$((i+1))" "${projects[$i]}"; done
+  read -r -p "Ваш выбор: " c
+  if [[ "$c" =~ ^[0-9]+$ ]] && [ "$c" -ge 1 ] && [ "$c" -le "${#projects[@]}" ]; then BASE_DIR="${projects[$((c-1))]}"; fi
 fi
+[ -d "$BASE_DIR" ] || { echo "Ошибка: папка проекта не найдена: $BASE_DIR"; exit 1; }
+MAKEFILE="$BASE_DIR/Makefile"
+CONFIG_FILE=$(esr_config_for_mcu "$BASE_DIR")
+CONFIG_328="$CONFIG_FILE"
+[ -f "$MAKEFILE" ] || { echo "Ошибка: Makefile не найден: $MAKEFILE"; exit 1; }
+[ -f "$CONFIG_FILE" ] || { echo "Ошибка: конфигурация MCU не найдена: $CONFIG_FILE"; exit 1; }
+TMP_FILE="$HOME/esr_project/temp_$(basename "$CONFIG_FILE")_$(printf '%s' "$BASE_DIR" | cksum | awk '{print $1}').h"
+echo "Папка исходников: $BASE_DIR"
 
 while true; do
     clear
