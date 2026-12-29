@@ -1,8 +1,10 @@
 #!/data/data/com.termux/files/usr/bin/bash
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
-BASE_DIR="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
-CONFIG_FILE="$BASE_DIR/config.h"; MAKEFILE="$BASE_DIR/Makefile"; CONFIG_328="$BASE_DIR/config_328.h"
-TMP_FILE="$HOME/esr_project/temp_config.h"
+source "$HOME/esr_project/project_context.sh"
+BASE_DIR=$(esr_project_dir) || exit 1
+CONFIG_FILE="$BASE_DIR/config.h"; MAKEFILE="$BASE_DIR/Makefile"
+CONFIG_328=$(esr_config_for_mcu "$BASE_DIR")
+TMP_FILE="$HOME/esr_project/temp_$(basename "$CONFIG_FILE")_$(printf '%s' "$BASE_DIR" | cksum | awk '{print $1}').h"
 
 prepare_file() { cp "$CONFIG_FILE" "$TMP_FILE" 2>/dev/null; sed -i "s/\r$//" "$TMP_FILE" 2>/dev/null; }
 save_file() { cp "$TMP_FILE" "$CONFIG_FILE" 2>/dev/null; }
