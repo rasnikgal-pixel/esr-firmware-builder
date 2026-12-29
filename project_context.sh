@@ -8,7 +8,7 @@ esr_set_active_project() {
     [ -d "$dir" ] && [ -f "$dir/Makefile" ] || { echo "Некорректная папка проекта: $dir" >&2; return 1; }
     mkdir -p "${HOME}/esr_project" || return 1
     tmp=$(mktemp "${target}.XXXXXX") || return 1
-    printf '%s\\n' "$dir" > "$tmp" && mv -f "$tmp" "$target" || { rm -f "$tmp"; return 1; }
+    printf '%s\n' "$dir" > "$tmp" && mv -f "$tmp" "$target" || { rm -f "$tmp"; return 1; }
 }
 
 esr_project_dir() {
