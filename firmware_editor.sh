@@ -21,7 +21,7 @@ get_lang() {
     elif grep -q "^#define[[:space:]]*UI_ITALIAN" "$TMP_FILE"; then echo "Итальянский"
     else echo "Неизвестно"; fi
 }
-get_freq() { sed -n 's/^[[:space:]]*FREQ[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" | head -n 1 | tr -d '\\r'; }
+get_freq() { sed -n 's/^[[:space:]]*FREQ[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" | head -n 1 | tr -d '\r'; }
 get_display() {
     # Проверяем только активные (не внутри #if 0) блоки
     local active=""
@@ -127,7 +127,7 @@ set_board() {
 }
 get_board() {
     local variant
-    variant=$(sed -n 's/^[[:space:]]*STRIP_GRID_BOARD[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" | head -n1 | tr -d '\\r')
+    variant=$(sed -n 's/^[[:space:]]*STRIP_GRID_BOARD[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" | head -n1 | tr -d '\r')
     case "$variant" in
         1|5|34) echo "[Strip Grid $variant]" ;;
         *) echo "[No Strip Grid]" ;;
@@ -141,7 +141,7 @@ set_mcu() {
 }
 
 get_mcu() {
-    sed -n 's/^[[:space:]]*MCU[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" | head -n 1 | tr -d '\\r'
+    sed -n 's/^[[:space:]]*MCU[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" | head -n 1 | tr -d '\r'
 }
 
 set_display() {
