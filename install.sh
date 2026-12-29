@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# ESR Firmware Builder v3.3 — полная автоматическая установка
+# ESR Firmware Builder v3.6 — полная автоматическая установка
 set -e
 
 B=~/esr-firmware-builder
