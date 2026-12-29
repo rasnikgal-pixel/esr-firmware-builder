@@ -107,7 +107,6 @@ echo "22) Проверить исходники прошивки (перед с�
                 ~/esr_project/size_check.sh
                 SMART=$(~/esr_project/generate_name.sh)
                 if [ -s "$DL_DIR/ComponentTester.hex" ] && [ -s "$DL_DIR/ComponentTester.eep" ]; then cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/$SMART.hex" && cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/$SMART.eep" && echo -e "${GREEN}Готова пара: $SMART.hex + $SMART.eep${NC}"; else echo -e "${RED}Нет полной пары HEX/EEP — файлы не экспортированы${NC}"; fi
-                cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/${SMART}.eep" 2>/dev/null
                 echo -e "${GREEN}✔ Готово: ${SMART}.hex${NC}"
             else
                 echo -e "${RED}✘ Ошибка сборки${NC}"
