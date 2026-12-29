@@ -1,9 +1,11 @@
 #!/data/data/com.termux/files/usr/bin/bash
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
-CONFIG_FILE="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/config_328.h"
-EDIT_FILE="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/config_328_edit.h"
+source "$HOME/esr_project/project_context.sh"
+BASE_DIR=$(esr_project_dir) || exit 1
+CONFIG_FILE=$(esr_config_for_mcu "$BASE_DIR")
+EDIT_FILE="$BASE_DIR/$(basename "${CONFIG_FILE%.h}")_edit.h"
 DL_DIR="/storage/emulated/0/Download"
-TMP_FILE="$HOME/esr_project/temp_config_328.h"
+TMP_FILE="$HOME/esr_project/temp_$(basename "$CONFIG_FILE")"
 
 prepare_file() { cp "$CONFIG_FILE" "$TMP_FILE" 2>/dev/null; sed -i "s/\r$//" "$TMP_FILE" 2>/dev/null; }
 save_file() { cp "$TMP_FILE" "$CONFIG_FILE" 2>/dev/null; }
@@ -26,7 +28,7 @@ while true; do
     echo -e "${YELLOW}=========================================${NC}"
     echo -e "Текущий дисплей: ${CYAN}$(get_current_display)${NC}"
     echo "========================================="
-    echo "1) Экспорт config_328.h для редактирования"
+    echo "1) Экспорт $(basename "$CONFIG_FILE") для редактирования"
     echo "2) Импорт отредактированного config_328.h"
     echo "3) Справка по дисплеям"
     echo "0) Назад"
@@ -43,7 +45,7 @@ while true; do
         2)
             if [ -f "$EDIT_FILE" ]; then
                 cp "$EDIT_FILE" "$CONFIG_FILE"
-                echo "Файл config_328.h обновлён из отредактированного."
+                echo "Файл $(basename "$CONFIG_FILE") обновлён из отредактированного."
             else
                 echo "Файл $EDIT_FILE не найден. Сначала сделайте экспорт (пункт 1)."
             fi
