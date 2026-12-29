@@ -1,13 +1,25 @@
 #!/data/data/com.termux/files/usr/bin/bash
+set -e
+source "$HOME/esr_project/project_context.sh"
+BASE_DIR=$(esr_project_dir) || exit 1
 PROF_DIR="$HOME/esr_project/profiles"
-REPO_DIR="$HOME/esr-firmware-builder/profiles"
-echo "Доступные профили:"; ls "$PROF_DIR"/*_config.h "$REPO_DIR"/*_config.h 2>/dev/null 2>/dev/null | sed "s/.*\///;s/_config.h//"
-echo -n "Введите имя профиля: "; read name
-SRC="$PROF_DIR"; [ -f "$SRC/${name}_config.h" ] || SRC="$REPO_DIR"
-if [ -f "$SRC/${name}_config.h" ]; then
-    cp "$SRC/${name}_config.h" "/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/config.h"
-    cp "$SRC/${name}_config_328.h" "/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/config_328.h"
-    cp "$SRC/${name}_Makefile" "/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/Makefile"
-    echo "Профиль $name загружен."
-else echo "Профиль не найден."; fi
-sleep 2
+echo "Доступные профили:"
+find "$PROF_DIR" -maxdepth 1 -type f -name '*.tar.gz' -printf '  %f\n' 2>/dev/null | sed 's/\.tar\.gz$//' || true
+read -r -p "Имя профиля: " name
+[[ "$name" =~ ^[A-Za-z0-9_-]{1,48}$ ]] || { echo "Некорректное имя."; exit 1; }
+archive="$PROF_DIR/$name.tar.gz"
+[ -f "$archive" ] || { echo "Профиль не найден: $name"; exit 1; }
+backup="$HOME/esr_project/backups/pre_profile_load_$(date +%Y%m%d_%H%M%S)"
+mkdir -p "$backup"
+tar -czf "$backup/current-project.tar.gz" -C "$BASE_DIR" --ignore-failed-read Makefile config.h config_*.h colors.h
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+tar -tzf "$archive" | while IFS= read -r item; do
+  case "$item" in ./Makefile|./config.h|./config_*.h|./colors.h|./profile.meta) ;; *) echo "Недопустимый файл в архиве: $item" >&2; exit 1;; esac
+done
+tar -xzf "$archive" -C "$tmp"
+[ -f "$tmp/Makefile" ] && [ -f "$tmp/config.h" ] || { echo "Архив профиля неполный."; exit 1; }
+cp "$tmp"/Makefile "$tmp"/config.h "$BASE_DIR/"
+for f in "$tmp"/config_*.h "$tmp"/colors.h; do [ -f "$f" ] && cp "$f" "$BASE_DIR/"; done
+echo "Профиль $name загружен в $BASE_DIR"
+echo "Резервная копия: $backup/current-project.tar.gz"
