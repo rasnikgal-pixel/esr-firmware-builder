@@ -37,7 +37,7 @@ pause() { read -r -p "Enter — вернуться в меню..."; }
 is_328p() {
     # Fuse presets are verified for ATmega328P only.
     case "$AVR_PART:$MCU_NAME" in
-      m328p:*|*:atmega328p) return 0 ;;
+      m328p:atmega328) return 0 ;;
       *) return 1 ;;
     esac
 }
@@ -136,16 +136,32 @@ write_preset() {
     [ "$confirm" = "WRITE-$AVR_PART" ] || { echo "Отменено."; pause; return; }
     local backup_dir="$HOME/esr_project/backups/fuses"
     mkdir -p "$backup_dir" || { echo "Не удалось создать резервную папку."; return; }
-    local before="$backup_dir/before_write_$(date +%Y%m%d_%H%M%S).txt"
+    local before
+    before=$(mktemp "$backup_dir/before_write_$(date +%Y%m%d_%H%M%S)_XXXXXX.txt") || { echo "Не удалось создать уникальную резервную копию."; pause; return; }
     local readout
     readout=$(run_avrdude -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h 2>&1) || { echo "$readout"; echo "Чтение не удалось — запись отменена."; pause; return; }
     printf '%s\n' "$readout" > "$before"
-    if run_avrdude -U "lfuse:w:0x$lf:m" -U "hfuse:w:0x$hf:m" -U "efuse:w:0x$ef:m"; then
-        echo -e "${GREEN}Запись завершена. Повторное чтение для проверки:${NC}"
-        run_avrdude -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h
+    local writeout readback rlf rhf ref
+    writeout=$(run_avrdude -U "lfuse:w:0x$lf:m" -U "hfuse:w:0x$hf:m" -U "efuse:w:0x$ef:m" 2>&1)
+    local write_rc=$?
+    printf '%s\\n' "$writeout"
+    if [ "$write_rc" -eq 0 ]; then
+        echo -e "${GREEN}Команда записи завершилась. Проверяю фактические значения повторным чтением:${NC}"
+        readback=$(run_avrdude -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h 2>&1)
+        local read_rc=$?
+        printf '%s\\n' "$readback"
+        rlf=$(printf '%s\\n' "$readback" | sed -nE 's/.*lfuse.*0x([0-9A-Fa-f]{2}).*/\\1/p' | tail -n1)
+        rhf=$(printf '%s\\n' "$readback" | sed -nE 's/.*hfuse.*0x([0-9A-Fa-f]{2}).*/\\1/p' | tail -n1)
+        ref=$(printf '%s\\n' "$readback" | sed -nE 's/.*efuse.*0x([0-9A-Fa-f]{2}).*/\\1/p' | tail -n1)
+        if [ "$read_rc" -eq 0 ] && [[ "${rlf,,}" == "${lf,,}" && "${rhf,,}" == "${hf,,}" && "${ref,,}" == "${ef,,}" ]]; then
+            echo -e "${GREEN}Проверка успешна: все три fuse совпадают с заданными значениями.${NC}"
+        else
+            echo -e "${RED}ОШИБКА ПРОВЕРКИ: считанные значения не совпадают с заданными или чтение не удалось. Не считайте настройку подтверждённой.${NC}"
+            echo "Ожидалось: LF=$lf HF=$hf EF=$ef; прочитано: LF=${rlf:-?} HF=${rhf:-?} EF=${ref:-?}"
+        fi
         echo "Снимок до записи: $before"
     else
-        echo -e "${RED}Ошибка записи. Не отключайте питание программатора, пока операция не завершилась.${NC}"
+        echo -e "${RED}Ошибка команды записи. Не отключайте питание, пока операция не завершилась.${NC}"
     fi
     pause
 }
