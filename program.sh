@@ -1,6 +1,14 @@
 #!/data/data/com.termux/files/usr/bin/bash
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
 OUT_DIR="/storage/emulated/0/Download"
+source "$HOME/esr_project/project_context.sh" || exit 1
+ACTIVE_PROJECT=$(esr_project_dir) || exit 1
+AVR_PART=$(sed -n 's/^[[:space:]]*PARTNO[[:space:]]*=[[:space:]]*//p' "$ACTIVE_PROJECT/Makefile" | head -n1 | tr -d '\r')
+if [ -z "$AVR_PART" ]; then
+    echo -e "${RED}✘ Не удалось определить PARTNO из $ACTIVE_PROJECT/Makefile. Прошивка запрещена.${NC}"
+    exit 1
+fi
+echo -e "${CYAN}Целевой AVR из активного проекта: $AVR_PART${NC}"
 LOG_FILE="$HOME/esr_project/logs/programmer.log"
 mkdir -p "$HOME/esr_project/logs"
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') | $1" >> "$LOG_FILE"; }
@@ -14,7 +22,7 @@ if [ -z "$USB_DEV" ]; then
     sleep 2
 else
     _test_fd() {
-        AVRDUDE_ARGS="-c usbasp -p m328p -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1
+        AVRDUDE_ARGS="-c usbasp -p $AVR_PART -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1
     }
     _out=$(_test_fd)
     if echo "$_out" | grep -qi "Device signature"; then
@@ -56,7 +64,7 @@ detect_programmer() {
     local candidates=("usbasp" "avrispmkII" "stk500v2" "arduino" "usbtiny")
     for c in "${candidates[@]}"; do
         if command -v avrdude &>/dev/null; then
-            local out=$(AVRDUDE_ARGS="-c $c -p m328p -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
+            local out=$(AVRDUDE_ARGS="-c $c -p $AVR_PART -v" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV" 2>&1)
             if echo "$out" | grep -qi "Device signature"; then
                 echo "$c"; return 0
             fi
@@ -158,13 +166,13 @@ echo ""
 # 4) Прошивка
 echo -e "${YELLOW}Прошивка...${NC}"
 if [ -n "$HEX_FILE" ] && [ -n "$EEP_FILE" ]; then
-    AVRDUDE_ARGS="-c $p -p m328p -U flash:w:$HEX_FILE:a -U eeprom:w:$EEP_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
+    AVRDUDE_ARGS="-c $p -p $AVR_PART -U flash:w:$HEX_FILE:a -U eeprom:w:$EEP_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "program_both $HEX_FILE $EEP_FILE via $p"
 elif [ -n "$HEX_FILE" ]; then
-    AVRDUDE_ARGS="-c $p -p m328p -U flash:w:$HEX_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
+    AVRDUDE_ARGS="-c $p -p $AVR_PART -U flash:w:$HEX_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "program_flash $HEX_FILE via $p"
 else
-    AVRDUDE_ARGS="-c $p -p m328p -U eeprom:w:$EEP_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
+    AVRDUDE_ARGS="-c $p -p $AVR_PART -U eeprom:w:$EEP_FILE:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     log "program_eeprom $EEP_FILE via $p"
 fi
 
