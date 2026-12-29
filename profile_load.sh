@@ -11,7 +11,24 @@ archive="$PROF_DIR/$name.tar.gz"
 [ -f "$archive" ] || { echo "Профиль не найден: $name"; exit 1; }
 backup="$HOME/esr_project/backups/pre_profile_load_$(date +%Y%m%d_%H%M%S)"
 mkdir -p "$backup"
-tar -czf "$backup/current-project.tar.gz" -C "$BASE_DIR" --ignore-failed-read Makefile config.h config_*.h colors.h
+# Собираем только существующие файлы проекта; архив должен быть непустым
+# и содержать обязательные Makefile/config.h до любых изменений.
+shopt -s nullglob
+backup_files=("$BASE_DIR/Makefile" "$BASE_DIR/config.h" "$BASE_DIR"/config_*.h "$BASE_DIR/colors.h")
+backup_files=( "${backup_files[@]/#/$BASE_DIR/}" )
+backup_files=( "${backup_files[@]##$BASE_DIR/}" )
+[[ -f "$BASE_DIR/Makefile" && -f "$BASE_DIR/config.h" ]] || {
+  echo "В активном проекте нет Makefile или config.h; загрузка отменена." >&2
+  exit 1
+}
+tar -czf "$backup/current-project.tar.gz" -C "$BASE_DIR" -- "${backup_files[@]}" || {
+  echo "Не удалось создать резервную копию; проект не изменён." >&2
+  exit 1
+}
+tar -tzf "$backup/current-project.tar.gz" >/dev/null || {
+  echo "Резервная копия не прошла проверку; проект не изменён." >&2
+  exit 1
+}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 # Python tarfile валидирует имена и типы объектов структурно, не разбирая
