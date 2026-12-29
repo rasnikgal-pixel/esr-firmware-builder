@@ -1,6 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 G="\033[0;32m"; R="\033[0;31m"; Y="\033[1;33m"; C="\033[0;36m"; B="\033[1m"; N="\033[0m"
-BASE="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
+source "$HOME/esr_project/project_context.sh"
+BASE=$(esr_project_dir) || exit 1
 CFG="$BASE/config.h"; MK="$BASE/Makefile"
 [[ -f "$CFG" ]] || { echo "config.h не найден: $CFG"; exit 1; }
 
