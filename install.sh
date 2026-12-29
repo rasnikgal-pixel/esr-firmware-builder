@@ -7,7 +7,7 @@ P=~/esr_project
 AVR=~/termux-avrdude/avrdude/build_linux/src
 
 echo "========================================="
-echo "  ESR Firmware Builder v3.3 — установка"
+echo "  ESR Firmware Builder v3.6 — установка"
 echo "========================================="
 
 # Запрашиваем разрешение Android на доступ к общему хранилищу ДО установки.
