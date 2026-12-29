@@ -56,9 +56,7 @@ get_status() {
     prepare_file
     local define_name="$1"
     if grep -q "^#define[[:space:]]*$define_name" "$TMP_FILE"; then echo -e "${GREEN}[ВКЛ]${NC}"
-    elif grep -q "^// line was: #define[[:space:]]*$define_name" "$TMP_FILE"; then
-        sed -i "s|^// line was: #define[[:space:]]*$define_name|#define $define_name|" "$TMP_FILE"
-        save_file; echo -e "${GREEN}✔ $description: ВКЛЮЧЕНО${NC}"
+    elif grep -q "^// line was: #define[[:space:]]*$define_name" "$TMP_FILE"; then echo -e "${RED}[ВЫКЛ]${NC}"
     elif grep -q "^//#define[[:space:]]*$define_name" "$TMP_FILE"; then echo -e "${RED}[ВЫКЛ]${NC}"
     else echo -e "${YELLOW}[НЕТ]${NC}"; fi
 }
@@ -134,7 +132,7 @@ get_mcu() {
 
 set_display() {
     local new_lcd="$1"; local desc="$2"
-    local tmp="$HOME/esr_project/tmp_config_328.h"
+    local tmp="$TMP_FILE"
     cp "$CONFIG_328" "$tmp"
     sed -i "s/\r$//" "$tmp"
 
@@ -202,7 +200,7 @@ PYEOF2
 # Массовое управление опциями
 mass_toggle() {
     local mode="$1"
-    local tmp="$HOME/esr_project/tmp_config.h"
+    local tmp="$TMP_FILE"
     cp "$CONFIG_FILE" "$tmp"
     sed -i "s/\r$//" "$tmp"
 
