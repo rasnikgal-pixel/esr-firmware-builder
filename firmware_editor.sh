@@ -2,8 +2,10 @@
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
 source "$HOME/esr_project/project_context.sh"
 BASE_DIR=$(esr_project_dir) || exit 1
-CONFIG_FILE="$BASE_DIR/config.h"; MAKEFILE="$BASE_DIR/Makefile"
-CONFIG_328=$(esr_config_for_mcu "$BASE_DIR")
+CONFIG_FILE=$(esr_config_for_mcu "$BASE_DIR")
+MAKEFILE="$BASE_DIR/Makefile"
+CONFIG_328="$CONFIG_FILE"
+[ -f "$CONFIG_FILE" ] || { echo "Ошибка: конфигурация MCU не найдена: $CONFIG_FILE"; exit 1; }
 TMP_FILE="$HOME/esr_project/temp_$(basename "$CONFIG_FILE")_$(printf '%s' "$BASE_DIR" | cksum | awk '{print $1}').h"
 
 prepare_file() { cp "$CONFIG_FILE" "$TMP_FILE" 2>/dev/null; sed -i "s/\r$//" "$TMP_FILE" 2>/dev/null; }
@@ -131,72 +133,81 @@ get_mcu() {
 }
 
 set_display() {
-    local new_lcd="$1"; local desc="$2"
-    local tmp="$TMP_FILE"
-    cp "$CONFIG_328" "$tmp"
-    sed -i "s/\r$//" "$tmp"
+    local new_lcd="$1" desc="$2"
+    local tmp backup_dir backup_file
+    [ -f "$CONFIG_328" ] || { echo -e "${RED}✘ Не найден файл конфигурации: $CONFIG_328${NC}"; return 1; }
+    command -v python3 >/dev/null 2>&1 || { echo -e "${RED}✘ Для выбора дисплея нужен Python 3 в Termux.${NC}"; return 1; }
 
-    python3 - "$tmp" "$new_lcd" << 'PYEOF2'
+    tmp=$(mktemp "${TMPDIR:-$HOME}/esr-display.XXXXXX") || { echo "Не удалось создать временный файл"; return 1; }
+    if ! cp -f "$CONFIG_328" "$tmp"; then
+        rm -f "$tmp"
+        echo -e "${RED}✘ Не удалось подготовить конфигурацию${NC}"
+        return 1
+    fi
+    sed -i "s/\\r$//" "$tmp"
+
+    if ! python3 - "$tmp" "$new_lcd" << 'PYEOF2'
 import sys, re
-path = sys.argv[1]
-target = sys.argv[2]
-with open(path, 'r') as f:
+path, target = sys.argv[1], sys.argv[2]
+with open(path, encoding="utf-8") as f:
     lines = f.readlines()
 
-out = []
-in_block = False
-block_lines = []
-
-for line in lines:
+out, i, found = [], 0, False
+while i < len(lines):
+    line = lines[i]
     stripped = line.strip()
-    if re.match(r'^(//)?#if 0\b', stripped):
-        in_block = True
-        block_lines = [line]
-        continue
-    if in_block and re.match(r'^(//)?#endif\b', stripped):
-        block_lines.append(line)
-        block_text = ''.join(block_lines)
-        has_target = ('#define ' + target) in block_text
-        has_any_lcd = bool(re.search(r'#define\s+LCD_[A-Z0-9]+', block_text))
+    if re.match(r'^(//)?#if\\s+0\\b', stripped):
+        block = [line]
+        i += 1
+        while i < len(lines) and not re.match(r'^(//)?#endif\\b', lines[i].strip()):
+            block.append(lines[i]); i += 1
+        if i < len(lines):
+            block.append(lines[i]); i += 1
+        block_text = ''.join(block)
+        has_target = re.search(r'#define\\s+' + re.escape(target) + r'\\b', block_text) is not None
+        has_lcd = re.search(r'#define\\s+LCD_[A-Z0-9]+', block_text) is not None
         if has_target:
-            new_block = []
-            for bl in block_lines:
-                bl2 = bl
-                if re.match(r'^//#if 0', bl2.strip()):
-                    bl2 = bl2.replace('//#if 0', '#if 0', 1)
-                if re.match(r'^//#endif', bl2.strip()):
-                    bl2 = bl2.replace('//#endif', '#endif', 1)
-                new_block.append(bl2)
-            out.extend(new_block)
-        elif has_any_lcd:
-            new_block = []
-            for bl in block_lines:
-                bl2 = bl
-                if re.match(r'^#if 0', bl2.strip()):
-                    bl2 = bl2.replace('#if 0', '//#if 0', 1)
-                if re.match(r'^#endif', bl2.strip()):
-                    bl2 = bl2.replace('#endif', '//#endif', 1)
-                new_block.append(bl2)
-            out.extend(new_block)
-        else:
-            out.extend(block_lines)
-        in_block = False
-        block_lines = []
+            found = True
+            block = [re.sub(r'^\\s*//#if\\s+0', '#if 0', x) if re.match(r'^\\s*//#if\\s+0', x) else x for x in block]
+            block = [re.sub(r'^\\s*//#endif', '#endif', x) if re.match(r'^\\s*//#endif', x) else x for x in block]
+        elif has_lcd:
+            block = [re.sub(r'^(\\s*)#if\\s+0', r'\\1//#if 0', x) if re.match(r'^\\s*#if\\s+0', x) else x for x in block]
+            block = [re.sub(r'^(\\s*)#endif', r'\\1//#endif', x) if re.match(r'^\\s*#endif', x) else x for x in block]
+        out.extend(block)
         continue
-    if in_block:
-        block_lines.append(line)
-    else:
-        out.append(line)
+    out.append(line); i += 1
 
-with open(path, 'w') as f:
+if not found:
+    print("Не найден блок #if 0 с выбранным дисплеем " + target, file=sys.stderr)
+    sys.exit(2)
+with open(path, 'w', encoding="utf-8", newline="") as f:
     f.writelines(out)
-print("Блоки обработаны")
 PYEOF2
+    then
+        rm -f "$tmp"
+        echo -e "${RED}✘ Конфигурация не изменена: не удалось выбрать блок дисплея.${NC}"
+        return 1
+    fi
 
-    cp "$tmp" "$CONFIG_328"
-    echo -e "${GREEN}✔ Дисплей: $desc${NC}"
+    backup_dir="$HOME/esr_project/backups/display"
+    mkdir -p "$backup_dir" || { rm -f "$tmp"; echo "Не удалось создать папку резервных копий"; return 1; }
+    backup_file="$backup_dir/$(basename "$CONFIG_328").$(date +%Y%m%d_%H%M%S).bak"
+    if ! cp -p "$CONFIG_328" "$backup_file"; then
+        rm -f "$tmp"
+        echo -e "${RED}✘ Не удалось создать резервную копию; исходный файл не изменён.${NC}"
+        return 1
+    fi
+    if ! cp -f "$tmp" "$CONFIG_328"; then
+        cp -f "$backup_file" "$CONFIG_328"
+        rm -f "$tmp"
+        echo -e "${RED}✘ Ошибка записи. Восстановлена резервная копия.${NC}"
+        return 1
+    fi
+    rm -f "$tmp"
+    echo -e "${GREEN}✔ Дисплей выбран: $desc${NC}"
+    echo "Изменён: $CONFIG_328"
+    echo "Резервная копия: $backup_file"
 }
-
 # Массовое управление опциями
 mass_toggle() {
     local mode="$1"
