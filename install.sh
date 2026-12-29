@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# ESR Firmware Builder v3.6 — полная автоматическая установка
+# ESR Firmware Builder v3.7 — полная автоматическая установка
 set -e
 
 B=~/esr-firmware-builder
@@ -7,7 +7,7 @@ P=~/esr_project
 AVR=~/termux-avrdude/avrdude/build_linux/src
 
 echo "========================================="
-echo "  ESR Firmware Builder v3.6 — установка"
+echo "  ESR Firmware Builder v3.7 — установка"
 echo "========================================="
 
 # Запрашиваем разрешение Android на доступ к общему хранилищу ДО установки.
@@ -66,11 +66,17 @@ echo "Без Termux:API команда termux-usb не будет работат
 read -p "Нажмите Enter после установки Termux:API..."
 
 echo "== 4/8 Репозиторий =="
-if [ -d "$B" ]; then
-    cd "$B" && git pull --rebase --autostash 2>/dev/null || true
+if [ -d "$B/.git" ]; then
+    cd "$B"
+    git fetch origin
+    git checkout fix/isolated-board-build-profiles
+    git pull --ff-only origin fix/isolated-board-build-profiles
 else
-    git clone https://github.com/rasnikgal-pixel/esr-firmware-builder.git "$B"
+    git clone --branch fix/isolated-board-build-profiles --single-branch https://github.com/rasnikgal-pixel/esr-firmware-builder.git "$B"
 fi
+cd "$B"
+echo "✔ Загружена ветка: $(git branch --show-current)"
+echo "✔ Версия репозитория: $(cat version.txt)"
 
 echo "== 5/8 avrdude =="
 mkdir -p "$AVR" ~/.local/bin ~/termux-avrdude/avrdude/build_linux/src
@@ -81,6 +87,12 @@ mkdir -p "$AVR" ~/.local/bin ~/termux-avrdude/avrdude/build_linux/src
 
 echo "== 6/8 esr_project =="
 mkdir -p "$P"
+BACKUP="$P/installer_backup_$(date +%Y%m%d_%H%M%S)"
+mkdir -p "$BACKUP"
+for file in "$P"/*.sh "$P"/*.py "$P"/version.txt "$P"/README.md "$P"/DOCUMENTATION_RU.md; do
+    [ -f "$file" ] && cp -p "$file" "$BACKUP/"
+done
+echo "✔ Резервная копия старых файлов: $BACKUP"
 cp "$B"/*.sh "$P/" 2>/dev/null || true
 cp "$B"/*.py "$P/" 2>/dev/null || true
 cp "$B"/config.h "$B"/functions.h "$B"/variables.h "$B"/main.c "$B"/user.c "$B"/var_english.h "$B"/README.md "$B"/DOCUMENTATION_RU.md "$P/" 2>/dev/null || true
