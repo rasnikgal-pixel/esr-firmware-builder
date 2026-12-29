@@ -13,17 +13,24 @@ MCU_NAME=$(sed -n 's/^[[:space:]]*MCU[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" |
 
 # Текущая база USBasp из остальных инструментов проекта.
 run_avrdude() {
-    if command -v termux-usb >/dev/null 2>&1 && [ -x "$HOME/.local/bin/avrdude-termux" ]; then
-        local dev
-        dev=$(termux-usb -l 2>/dev/null | grep -m1 -oE '/dev/bus/usb/[0-9]+/[0-9]+' || true)
-        [ -n "$dev" ] || { echo -e "${RED}USBasp не найден. Подключите программатор и разрешите доступ Android.${NC}"; return 1; }
-        AVRDUDE_ARGS="-c usbasp -p $AVR_PART $*" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$dev"
-    elif command -v avrdude >/dev/null 2>&1; then
-        avrdude -c usbasp -p "$AVR_PART" "$@"
-    else
-        echo -e "${RED}Не найден avrdude/Termux USB helper.${NC}"
+    if ! command -v termux-usb >/dev/null 2>&1 || [ ! -x "$HOME/.local/bin/avrdude-termux" ]; then
+        echo -e "${RED}Не найден Termux USB transport/avrdude-termux. Прямой запуск avrdude отключён для единообразия с прошивальщиком.${NC}"
         return 1
     fi
+    local dev args output rc
+    dev=$(termux-usb -l 2>/dev/null | grep -m1 -oE '/dev/bus/usb/[0-9]+/[0-9]+' || true)
+    [ -n "$dev" ] || { echo -e "${RED}USBasp не найден. Подключите программатор через OTG.${NC}"; return 1; }
+    args="$*"
+    output=$(AVRDUDE_ARGS="-c usbasp -p $AVR_PART $args" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$dev" 2>&1)
+    rc=$?
+    if [ "$rc" -ne 0 ] && echo "$output" | grep -Eqi 'permission|access denied|not permitted|no permission'; then
+        echo "Запрашиваю разрешение Android для USBasp..."
+        termux-usb -r "$dev" >/dev/null 2>&1 || true
+        output=$(AVRDUDE_ARGS="-c usbasp -p $AVR_PART $args" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$dev" 2>&1)
+        rc=$?
+    fi
+    printf '%s\n' "$output"
+    return "$rc"
 }
 
 pause() { read -r -p "Enter — вернуться в меню..."; }
