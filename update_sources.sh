@@ -1,7 +1,8 @@
 #!/data/data/com.termux/files/usr/bin/bash
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
 
-DST="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58"
+source "$HOME/esr_project/project_context.sh"
+DST=$(esr_project_dir) || exit 1
 BACKUP_DIR="$HOME/esr_project/backups/sources_$(date +%Y%m%d_%H%M%S)"
 
 # Возможные источники свежих исходников (проверяются по порядку)
