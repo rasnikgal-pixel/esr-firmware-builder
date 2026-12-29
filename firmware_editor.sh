@@ -29,7 +29,7 @@ get_display() {
     while IFS= read -r line; do
         if [[ "$line" =~ ^[[:space:]]*#if[[:space:]]+0 ]]; then in_if0=1; continue; fi
         if [[ "$line" =~ ^[[:space:]]*#endif ]]; then in_if0=0; continue; fi
-        if [[ $in_if0 -eq 0 ]] && [[ "$line" =~ ^#define[[:space:]]+(LCD_[A-Z0-9]+) ]]; then
+        if [[ $in_if0 -eq 0 ]] && [[ "$line" =~ ^[[:space:]]*#define[[:space:]]+(LCD_[A-Z0-9]+) ]]; then
             active="${BASH_REMATCH[1]}"
             break
         fi
