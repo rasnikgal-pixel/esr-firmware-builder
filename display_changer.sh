@@ -8,7 +8,7 @@ DL_DIR="/storage/emulated/0/Download"
 TMP_FILE="$HOME/esr_project/temp_$(basename "$CONFIG_FILE")"
 
 prepare_file() { cp "$CONFIG_FILE" "$TMP_FILE" 2>/dev/null; sed -i "s/\r$//" "$TMP_FILE" 2>/dev/null; }
-save_file() { cp "$TMP_FILE" "$CONFIG_FILE" 2>/dev/null; }
+save_file() { mkdir -p "$HOME/esr_project/backups/display"; cp -p "$CONFIG_FILE" "$HOME/esr_project/backups/display/$(basename "$CONFIG_FILE").$(date +%Y%m%d_%H%M%S).bak" && cp "$TMP_FILE" "$CONFIG_FILE" 2>/dev/null; }
 
 get_current_display() {
     prepare_file
