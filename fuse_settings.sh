@@ -1,111 +1,175 @@
 #!/data/data/com.termux/files/usr/bin/bash
-source ~/esr_project/log.sh
+# Расширенный мастер fuse для AVR. Запись по умолчанию запрещена без явного подтверждения.
+source "$HOME/esr_project/project_context.sh" 2>/dev/null || true
+source "$HOME/esr_project/log.sh" 2>/dev/null || true
 GREEN="\033[0;32m"; RED="\033[0;31m"; YELLOW="\033[1;33m"; CYAN="\033[0;36m"; NC="\033[0m"
 
-if ! command -v avrdude &> /dev/null; then
-    echo -e "${RED}avrdude не установлен!${NC}"; read -p "Enter..."; exit 1
-fi
+BASE_DIR=$(esr_project_dir 2>/dev/null || true)
+MAKEFILE="$BASE_DIR/Makefile"
+[ -f "$MAKEFILE" ] || { echo -e "${RED}Не найден Makefile активного проекта: $MAKEFILE${NC}"; read -r -p "Enter..."; exit 1; }
+AVR_PART=$(sed -n 's/^[[:space:]]*PARTNO[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" | head -n1 | tr -d '\r')
+MCU_NAME=$(sed -n 's/^[[:space:]]*MCU[[:space:]]*=[[:space:]]*//p' "$MAKEFILE" | head -n1 | tr -d '\r')
+[ -n "$AVR_PART" ] || { echo -e "${RED}PARTNO не задан. Работа с fuse запрещена.${NC}"; read -r -p "Enter..."; exit 1; }
 
-show_fuse_help() {
-    clear
-    echo -e "${YELLOW}=== РАСШИФРОВКА ФЬЮЗ-БИТОВ ATmega328P ===${NC}"
-    echo ""
-    echo -e "${CYAN}LOW FUSE (lfuse):${NC}"
-    echo "  Bit 7: CKDIV8   — 0: делить тактовую на 8, 1: не делить"
-    echo "  Bit 6: CKOUT    — 0: выход тактовой на CLKO, 1: обычный I/O"
-    echo "  Bit 5: SUT1     — старт-ап таймер (бит 1)"
-    echo "  Bit 4: SUT0     — старт-ап таймер (бит 0)"
-    echo "  Bit 3: CKSEL3   — выбор источника тактовой (бит 3)"
-    echo "  Bit 2: CKSEL2   — выбор источника тактовой (бит 2)"
-    echo "  Bit 1: CKSEL1   — выбор источника тактовой (бит 1)"
-    echo "  Bit 0: CKSEL0   — выбор источника тактовой (бит 0)"
-    echo ""
-    echo -e "${CYAN}HIGH FUSE (hfuse):${NC}"
-    echo "  Bit 7: RSTDISBL — 0: отключить Reset (КИРПИЧ без HV-программатора!), 1: Reset включён"
-    echo "  Bit 6: DWEN     — 0: debugWIRE включён, 1: выключен"
-    echo "  Bit 5: SPIEN    — 0: SPI-программирование включено (обычно 0), 1: выключено"
-    echo "  Bit 4: WDTON    — 0: Watchdog всегда включён, 1: управляется программой"
-    echo "  Bit 3: EESAVE   — 0: EEPROM сохраняется при стирании, 1: стирается"
-    echo "  Bit 2: BODLEVEL2 — BOD уровень (бит 2)"
-    echo "  Bit 1: BODLEVEL1 — BOD уровень (бит 1)"
-    echo "  Bit 0: BODLEVEL0 — BOD уровень (бит 0)"
-    echo ""
-    echo -e "${CYAN}EXTENDED FUSE (efuse):${NC}"
-    echo "  Bit 7-3: — (не используются)"
-    echo "  Bit 2: BODLEVEL (для 328P) — уровень сброса по питанию"
-    echo "  Bit 1: — (не используется)"
-    echo "  Bit 0: — (не используется)"
-    echo ""
-    echo -e "${CYAN}Стандартные комбинации для T4:${NC}"
-    echo "  8MHz кварц:   lfuse=F7, hfuse=D9, efuse=FC"
-    echo "  8MHz RC:      lfuse=E2, hfuse=D9, efuse=FF"
-    echo "  16MHz кварц:  lfuse=F7, hfuse=D9, efuse=FF"
-    echo "  20MHz кварц:  lfuse=F7, hfuse=D9, efuse=FF"
-    echo "  Заводские:    lfuse=62, hfuse=D9, efuse=FF"
-    echo ""
-    echo -e "${RED}⚠ ВНИМАНИЕ:${NC}"
-    echo "  - RSTDISBL (hfuse бит 7 = 0) — отключает Reset. Вернуть можно только"
-    echo "    HV-программатором (дорогим). НЕ трогай без необходимости!"
-    echo "  - Неверная частота (lfuse) = неверные показания тестера!"
-    echo "  - BODLEVEL (efuse) — уровень сброса по питанию. Стандарт FC = 4.3V"
-    echo "    (для 328P: FC = 4.3V, FD = 2.7V, FE = 1.8V, FF = выключен)"
-    echo ""
-    read -p "Нажмите Enter..."
+# Текущая база USBasp из остальных инструментов проекта.
+run_avrdude() {
+    if command -v termux-usb >/dev/null 2>&1 && [ -x "$HOME/.local/bin/avrdude-termux" ]; then
+        local dev
+        dev=$(termux-usb -l 2>/dev/null | grep -m1 -oE '/dev/bus/usb/[0-9]+/[0-9]+' || true)
+        [ -n "$dev" ] || { echo -e "${RED}USBasp не найден. Подключите программатор и разрешите доступ Android.${NC}"; return 1; }
+        AVRDUDE_ARGS="-c usbasp -p $AVR_PART $*" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$dev"
+    elif command -v avrdude >/dev/null 2>&1; then
+        avrdude -c usbasp -p "$AVR_PART" "$@"
+    else
+        echo -e "${RED}Не найден avrdude/Termux USB helper.${NC}"
+        return 1
+    fi
 }
 
-set_fuse_confirm() {
-    local desc="$1"; local lf="$2"; local hf="$3"; local ef="$4"
-    echo ""
-    echo -e "${YELLOW}Выбрано: $desc${NC}"
-    echo "  lfuse = 0x$lf, hfuse = 0x$hf, efuse = 0x$ef"
-    echo ""
-    read -p "Подтвердить? (y/n): " confirm
-    if [ "$confirm" == "y" ]; then
-        avrdude -c usbasp -p m328p -U lfuse:w:0x${lf}:m -U hfuse:w:0x${hf}:m -U efuse:w:0x${ef}:m 2>&1
-        echo ""
-        echo -e "${GREEN}✔ Фьюзы записаны.${NC}"
-    else
-        echo "Отмена."
+pause() { read -r -p "Enter — вернуться в меню..."; }
+is_328p() {
+    case "$AVR_PART:$MCU_NAME" in
+      m328p:*|*:atmega328p|*:atmega328) return 0 ;;
+      *) return 1 ;;
+    esac
+}
+read_fuses() {
+    local output rc
+    output=$(run_avrdude -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h 2>&1); rc=$?
+    printf '%s\n' "$output"
+    [ "$rc" -eq 0 ] || return "$rc"
+    local lf hf ef
+    lf=$(printf '%s\n' "$output" | sed -nE 's/.*lfuse.*0x([0-9A-Fa-f]{2}).*/\1/p' | tail -n1)
+    hf=$(printf '%s\n' "$output" | sed -nE 's/.*hfuse.*0x([0-9A-Fa-f]{2}).*/\1/p' | tail -n1)
+    ef=$(printf '%s\n' "$output" | sed -nE 's/.*efuse.*0x([0-9A-Fa-f]{2}).*/\1/p' | tail -n1)
+    if [[ "$lf$hf$ef" =~ ^[0-9A-Fa-f]{6}$ ]]; then
+        mkdir -p "$HOME/esr_project/backups/fuses"
+        printf 'Date: %s\nMCU: %s (%s)\nLFUSE=%s\nHFUSE=%s\nEFUSE=%s\n' "$(date -Is)" "$MCU_NAME" "$AVR_PART" "$lf" "$hf" "$ef" > "$HOME/esr_project/backups/fuses/fuses_$(date +%Y%m%d_%H%M%S).txt"
     fi
-    read -p "Enter..."
+}
+show_help() {
+    clear
+    echo -e "${CYAN}=== ФЬЮЗЫ ATmega328P: ПОДРОБНОЕ ОБЪЯСНЕНИЕ ===${NC}"
+    echo "Фьюзы — энергонезависимые настройки микроконтроллера. Это НЕ обычные настройки прошивки."
+    echo "Запись неверных значений может остановить запуск, сменить источник тактирования"
+    echo "или лишить доступа через обычный ISP-программатор."
+    echo
+    echo -e "${YELLOW}LOW FUSE (lfuse)${NC}"
+    echo "CKDIV8 (bit 7): 0 — делитель /8 включён; 1 — выключен. Ошибка даёт неверную частоту."
+    echo "CKOUT  (bit 6): 0 — тактовый сигнал выведен на CLKO; 1 — обычный вывод."
+    echo "SUT1:0 (bits 5:4): время запуска после подачи питания/сброса."
+    echo "CKSEL3:0 (bits 3:0): источник и диапазон частоты. Нельзя выбирать наугад."
+    echo
+    echo -e "${YELLOW}HIGH FUSE (hfuse)${NC}"
+    echo "RSTDISBL (bit 7): 0 отключает RESET — обычный ISP может стать недоступен."
+    echo "DWEN (bit 6): 0 включает debugWIRE; для возврата может потребоваться отключить debugWIRE."
+    echo "SPIEN (bit 5): 0 разрешает ISP; 1 отключает ISP — крайне опасно."
+    echo "WDTON (bit 4): 0 включает watchdog постоянно."
+    echo "EESAVE (bit 3): 0 сохраняет EEPROM при Chip Erase; 1 разрешает её стирание."
+    echo "BOOTSZ1:0 (bits 2:1): размер boot-секции."
+    echo "BOOTRST (bit 0): выбор точки старта — reset vector или boot-секция."
+    echo
+    echo -e "${YELLOW}EXTENDED FUSE (efuse)${NC}"
+    echo "BODLEVEL2:0 (bits 2:0): порог Brown-out Detection; для ATmega328P:"
+    echo "  111 = выключен; 110 = около 1.8 В; 101 = около 2.7 В; 100 = около 4.3 В."
+    echo "Неиспользуемые старшие биты обычно читаются как 1."
+    echo
+    echo -e "${RED}ОПАСНЫЕ БИТЫ — мастер блокирует их изменение через предустановки:${NC}"
+    echo "RSTDISBL, DWEN, SPIEN, BOOTRST/BOOTSZ, WDTON и lock bits."
+    echo "Для изменения таких битов нужен отдельный инженерный сценарий с проверкой схемы."
+    echo "Никогда не записывайте случайные значения из интернета: они зависят от MCU и платы."
+    pause
+}
+preset_info() {
+    case "$1" in
+      1) echo "8 МГц, внешний кварц/резонатор. T4-подобный профиль: LF=F7 HF=D9 EF=FC."
+         echo "Требуется физический кварц/резонатор 8 МГц. BOD около 4.3 В." ;;
+      2) echo "16 МГц, внешний кварц/резонатор. LF=F7 HF=D9 EF=FF."
+         echo "Требуется внешний источник 16 МГц. BOD выключен." ;;
+      3) echo "20 МГц, внешний кварц/резонатор. LF=F7 HF=D9 EF=FF."
+         echo "Требуется внешний источник 20 МГц и допустимое питание/частота по datasheet." ;;
+      4) echo "Внутренний RC 8 МГц без делителя. LF=E2 HF=D9 EF=FF."
+         echo "Использовать только если плата действительно рассчитана на внутренний RC." ;;
+      5) echo "Заводской внутренний RC 8 МГц с делителем /8 (системная частота около 1 МГц)."
+         echo "LF=62 HF=D9 EF=FF. Может сделать прошивку непригодной без пересборки под 1 МГц." ;;
+      6) echo "Только BOD около 2.7 В; остальные фьюзы сохраняются из текущего чтения."
+         echo "EF=FD для ATmega328P. Применять, только если питание платы это допускает." ;;
+    esac
+}
+write_preset() {
+    local choice="$1" lf hf ef desc
+    is_328p || { echo -e "${RED}Предустановки пока доступны только для ATmega328P (PARTNO m328p). Для $MCU_NAME/$AVR_PART запись отключена.${NC}"; pause; return; }
+    case "$choice" in
+      1) lf=F7; hf=D9; ef=FC; desc="8 МГц внешний кварц, BOD 4.3 В" ;;
+      2) lf=F7; hf=D9; ef=FF; desc="16 МГц внешний кварц, BOD выключен" ;;
+      3) lf=F7; hf=D9; ef=FF; desc="20 МГц внешний кварц, BOD выключен" ;;
+      4) lf=E2; hf=D9; ef=FF; desc="внутренний RC 8 МГц" ;;
+      5) lf=62; hf=D9; ef=FF; desc="заводской RC 1 МГц (8 МГц / 8)" ;;
+      6)
+        local out
+        out=$(run_avrdude -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h 2>&1) || { echo "$out"; pause; return; }
+        lf=$(printf '%s\n' "$out" | sed -nE 's/.*lfuse.*0x([0-9A-Fa-f]{2}).*/\1/p' | tail -n1)
+        hf=$(printf '%s\n' "$out" | sed -nE 's/.*hfuse.*0x([0-9A-Fa-f]{2}).*/\1/p' | tail -n1)
+        ef=FD; desc="только BOD 2.7 В; LF/HF сохраняются"
+        [[ "$lf$hf" =~ ^[0-9A-Fa-f]{4}$ ]] || { echo -e "${RED}Не удалось безопасно прочитать LF/HF. Запись отменена.${NC}"; pause; return; }
+        ;;
+      *) return ;;
+    esac
+    echo
+    echo -e "${YELLOW}ПРЕДУПРЕЖДЕНИЕ: будет изменена энергонезависимая конфигурация MCU.${NC}"
+    echo "Предустановка: $desc"
+    preset_info "$choice"
+    echo "MCU: $MCU_NAME / avrdude part: $AVR_PART"
+    echo "Будет записано: LF=$lf HF=$hf EF=$ef"
+    echo "Эти значения сохраняют RESET и SPI-ISP включёнными (без блокировки обычного ISP)."
+    echo "Перед записью убедитесь, что установлен правильный кварц и напряжение питания."
+    echo
+    read -r -p "Для продолжения введите ровно WRITE-$AVR_PART: " confirm
+    [ "$confirm" = "WRITE-$AVR_PART" ] || { echo "Отменено."; pause; return; }
+    local backup_dir="$HOME/esr_project/backups/fuses"
+    mkdir -p "$backup_dir" || { echo "Не удалось создать резервную папку."; return; }
+    local before="$backup_dir/before_write_$(date +%Y%m%d_%H%M%S).txt"
+    local readout
+    readout=$(run_avrdude -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h 2>&1) || { echo "$readout"; echo "Чтение не удалось — запись отменена."; pause; return; }
+    printf '%s\n' "$readout" > "$before"
+    if run_avrdude -U "lfuse:w:0x$lf:m" -U "hfuse:w:0x$hf:m" -U "efuse:w:0x$ef:m"; then
+        echo -e "${GREEN}Запись завершена. Повторное чтение для проверки:${NC}"
+        run_avrdude -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h
+        echo "Снимок до записи: $before"
+    else
+        echo -e "${RED}Ошибка записи. Не отключайте питание программатора, пока операция не завершилась.${NC}"
+    fi
+    pause
 }
 
 while true; do
     clear
-    echo -e "${YELLOW}=== НАСТРОЙКА ФЬЮЗ-БИТОВ (ATmega328P) ===${NC}"
-    echo ""
-    echo "1) Проверить чип (определить MCU)"
-    echo "2) Показать текущие фьюзы"
-    echo "3) Справка по битам и предупреждения"
-    echo "4) 8MHz кварц (F7 D9 FC) — стандарт T4"
-    echo "5) 8MHz RC (E2 D9 FF)"
-    echo "6) 16MHz кварц (F7 D9 FF)"
-    echo "7) 20MHz кварц (F7 D9 FF)"
-    echo "8) Заводские (62 D9 FF)"
-    echo "9) Только BOD = 2.7V (efuse FD, остальное не менять)"
+    echo -e "${YELLOW}=== РАСШИРЕННЫЕ FUSE — МАСТЕР ДЛЯ НОВИЧКОВ ===${NC}"
+    echo "Проект: $BASE_DIR"
+    echo "MCU: ${MCU_NAME:-не задан}; avrdude PARTNO: $AVR_PART"
+    echo
+    echo "1) Прочитать текущие фьюзы (только чтение)"
+    echo "2) Подробная справка: каждый бит, последствия и опасности"
+    echo "3) Предустановка: ATmega328P, внешний кварц 8 МГц (T4)"
+    echo "4) Предустановка: ATmega328P, внешний кварц 16 МГц"
+    echo "5) Предустановка: ATmega328P, внешний кварц 20 МГц"
+    echo "6) Предустановка: ATmega328P, внутренний RC 8 МГц"
+    echo "7) Предустановка: ATmega328P, заводской RC 1 МГц"
+    echo "8) Изменить только BOD на 2.7 В (прочие значения сохраняются)"
     echo "0) Назад"
-    echo -n "Выберите действие: "
-    read c
-    case $c in
-        1)
-            echo ""
-            avrdude -c usbasp -p m328p 2>&1 | grep -E "Device signature|Device ID|Found"
-            read -p "Enter..."
-            ;;
-        2)
-            echo ""
-            echo -e "${CYAN}Текущие фьюзы:${NC}"
-            avrdude -c usbasp -p m328p -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h 2>&1 | grep -E "^0x|lfuse|hfuse|efuse"
-            read -p "Enter..."
-            ;;
-        3) show_fuse_help ;;
-        4) set_fuse_confirm "8MHz кварц (стандарт T4)" "F7" "D9" "FC" ;;
-        5) set_fuse_confirm "8MHz RC" "E2" "D9" "FF" ;;
-        6) set_fuse_confirm "16MHz кварц" "F7" "D9" "FF" ;;
-        7) set_fuse_confirm "20MHz кварц" "F7" "D9" "FF" ;;
-        8) set_fuse_confirm "Заводские" "62" "D9" "FF" ;;
-        9) set_fuse_confirm "BOD 2.7V (efuse FD)" "F7" "D9" "FD" ;;
-        0) break ;;
-        *) sleep 1 ;;
+    echo
+    echo "Подсказка: если не знаете тип генератора на плате — ничего не записывайте."
+    read -r -p "Ваш выбор: " c
+    case "$c" in
+      1) read_fuses; pause ;;
+      2) show_help ;;
+      3) write_preset 1 ;;
+      4) write_preset 2 ;;
+      5) write_preset 3 ;;
+      6) write_preset 4 ;;
+      7) write_preset 5 ;;
+      8) write_preset 6 ;;
+      0) break ;;
+      *) echo "Нет такого пункта."; sleep 1 ;;
     esac
 done
