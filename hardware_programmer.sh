@@ -123,6 +123,10 @@ check_chip() {
 
 program_flash() {
     local prog="$1"; local file="$2"
+    [ -n "$USB_DEV" ] && [ "$prog" = "usbasp" ] && [ -s "$file" ] || { echo "Запись заблокирована: нужен USBasp с разрешением и существующий файл."; return 1; }
+    echo -n "Для подтверждения записи введите WRITE: "
+    local confirm; read -r confirm
+    [ "$confirm" = "WRITE" ] || { echo "Запись отменена."; return 1; }
     echo -e "${YELLOW}Прошивка Flash: $(basename "$file")${NC}"
     AVRDUDE_ARGS="-c $prog -p $AVR_PART -U flash:w:$file:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     local rc=$?
@@ -133,6 +137,10 @@ program_flash() {
 
 program_eeprom() {
     local prog="$1"; local file="$2"
+    [ -n "$USB_DEV" ] && [ "$prog" = "usbasp" ] && [ -s "$file" ] || { echo "Запись заблокирована: нужен USBasp с разрешением и существующий файл."; return 1; }
+    echo -n "Для подтверждения записи введите WRITE: "
+    local confirm; read -r confirm
+    [ "$confirm" = "WRITE" ] || { echo "Запись отменена."; return 1; }
     echo -e "${YELLOW}Прошивка EEPROM: $(basename "$file")${NC}"
     AVRDUDE_ARGS="-c $prog -p $AVR_PART -U eeprom:w:$file:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     local rc=$?
@@ -143,6 +151,10 @@ program_eeprom() {
 
 program_both() {
     local prog="$1"; local hex="$2"; local eep="$3"
+    [ -n "$USB_DEV" ] && [ "$prog" = "usbasp" ] && [ -s "$hex" ] && [ -s "$eep" ] || { echo "Запись заблокирована: нужен USBasp с разрешением и существующая пара HEX/EEP."; return 1; }
+    echo -n "Для подтверждения записи Flash + EEPROM введите WRITE: "
+    local confirm; read -r confirm
+    [ "$confirm" = "WRITE" ] || { echo "Запись отменена."; return 1; }
     echo -e "${YELLOW}Прошивка Flash + EEPROM${NC}"
     AVRDUDE_ARGS="-c $prog -p $AVR_PART -U flash:w:$hex:a -U eeprom:w:$eep:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     local rc=$?
@@ -153,6 +165,8 @@ program_both() {
 
 read_flash() {
     local prog="$1"; local out="$2"
+    [ -n "$USB_DEV" ] && [ "$prog" = "usbasp" ] || { echo "Чтение заблокировано: USBasp не доступен."; return 1; }
+    [[ "$out" = "$OUT_DIR/"* ]] || { echo "Файл резервной копии должен находиться в Download."; return 1; }
     echo -e "${YELLOW}Чтение Flash → $(basename "$out")${NC}"
     AVRDUDE_ARGS="-c $prog -p $AVR_PART -U flash:r:$out:i" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     local rc=$?
@@ -263,21 +277,13 @@ while true; do
         10)
             echo ""
             echo -e "${CYAN}Текущий программатор: ${NC}$(cat "$HOME/esr_project/programmer.txt" 2>/dev/null || echo "не выбран (автодетект)")"
-echo "Выберите программатор:"
-echo "  1) usbasp"
-echo "  2) avrispmkII"
-echo "  3) usbtiny"
-echo "  4) stk500v2"
-echo "  5) avr109"
-echo "  6) arduino"
-echo "  7) serialupdi"
-read -p "Номер (0=отмена): " n
+echo "Поддерживается только USBasp через Termux USB."
+echo "Другие протоколы отключены и не могут быть выбраны."
+read -p "Введите 1 для USBasp (0=отмена): " n
 case "$n" in
-    1) P="usbasp" ;; 2) P="avrispmkII" ;; 3) P="usbtiny" ;;
-    4) P="stk500v2" ;; 5) P="avr109" ;; 6) P="arduino" ;;
-    7) P="serialupdi" ;;
+    1) P="usbasp" ;;
     0|"") echo "Отмена"; read -p "Enter..."; continue ;;
-    *) echo -e "${RED}Неверный номер${NC}"; read -p "Enter..."; continue ;;
+    *) echo "Неверный выбор; доступен только USBasp."; read -p "Enter..."; continue ;;
 esac
             echo "$P" > "$HOME/esr_project/programmer.txt"
             echo -e "${GREEN}✔ Сохранён программатор: $P${NC}"
