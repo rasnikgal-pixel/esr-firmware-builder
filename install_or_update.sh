@@ -11,6 +11,27 @@ FORCE=0
 echo -e "${CYAN}=== ESR Firmware Builder: установка / обновление ===${NC}"
 echo ""
 
+# Доступ к Download нужен для чтения архива — проверяем ДО любых действий.
+if ! command -v termux-setup-storage >/dev/null 2>&1; then
+    echo "✘ Не найдена команда termux-setup-storage. Установите актуальный Termux."
+    exit 1
+fi
+termux-setup-storage
+echo "Разрешите Termux доступ к файлам в окне Android."
+storage_ok=0
+for attempt in $(seq 1 30); do
+    if [ -d "$HOME/storage/shared" ] && [ -r "/storage/emulated/0/Download" ]; then
+        storage_ok=1
+        break
+    fi
+    sleep 1
+done
+if [ "$storage_ok" -ne 1 ]; then
+    echo "✘ Нет доступа к Download. Разрешите доступ Termux в настройках Android и повторите."
+    exit 1
+fi
+echo "✔ Доступ к Download есть."
+
 # 1) Проверяем, есть ли уже установка
 if [ -d "$HOME/esr_project" ] && [ -f "$HOME/esr_project/menu.sh" ]; then
     OLD_VER=$(cat "$HOME/esr_project/version.txt" 2>/dev/null || echo "неизвестно")
