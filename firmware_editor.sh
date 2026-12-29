@@ -100,7 +100,17 @@ set_board() {
         local v=5
         [ "$b" = "2" ] && v=1
         [ "$b" = "4" ] && v=34
-        sed -i 's/^[[:space:]]*#\\?STRIP_GRID_BOARD.*/STRIP_GRID_BOARD = '"$v"'/' "$MAKEFILE"
+        local backup_dir="$HOME/esr_project/backups/makefile"
+        mkdir -p "$backup_dir" || { echo "Не удалось создать папку резервных копий"; return 1; }
+        local backup_file="$backup_dir/Makefile.$(date +%Y%m%d_%H%M%S).bak"
+        cp -p "$MAKEFILE" "$backup_file" || { echo "Не удалось создать резервную копию Makefile"; return 1; }
+        if grep -qE '^[[:space:]]*#[[:space:]]*STRIP_GRID_BOARD[[:space:]]*=' "$MAKEFILE"; then
+            sed -i -E 's/^[[:space:]]*#[[:space:]]*STRIP_GRID_BOARD[[:space:]]*=.*/STRIP_GRID_BOARD = '"$v"'/' "$MAKEFILE"
+        elif grep -qE '^[[:space:]]*STRIP_GRID_BOARD[[:space:]]*=' "$MAKEFILE"; then
+            sed -i -E 's/^[[:space:]]*STRIP_GRID_BOARD[[:space:]]*=.*/STRIP_GRID_BOARD = '"$v"'/' "$MAKEFILE"
+        else
+            printf '\nSTRIP_GRID_BOARD = %s\n' "$v" >> "$MAKEFILE"
+        fi
         if grep -q -- "-DSTRIP_GRID_BOARD" "$MAKEFILE"; then
             sed -i 's/-DSTRIP_GRID_BOARD[=0-9]*/-DSTRIP_GRID_BOARD='"$v"'/' "$MAKEFILE"
         else
@@ -115,7 +125,11 @@ set_board() {
         fi
         ;;
       1)
-        sed -i 's/^[[:space:]]*STRIP_GRID_BOARD[[:space:]]*=.*/#STRIP_GRID_BOARD = 5/' "$MAKEFILE"
+        local backup_dir="$HOME/esr_project/backups/makefile"
+        mkdir -p "$backup_dir" || { echo "Не удалось создать папку резервных копий"; return 1; }
+        local backup_file="$backup_dir/Makefile.$(date +%Y%m%d_%H%M%S).bak"
+        cp -p "$MAKEFILE" "$backup_file" || { echo "Не удалось создать резервную копию Makefile"; return 1; }
+        sed -i -E 's/^[[:space:]]*STRIP_GRID_BOARD[[:space:]]*=.*/#STRIP_GRID_BOARD = 5/' "$MAKEFILE"
         sed -i '/-DSTRIP_GRID_BOARD/d' "$MAKEFILE"
         echo "✔ Плата: No Strip Grid"
         ;;
@@ -370,7 +384,7 @@ if [ "$src_count" -eq 1 ]; then
 elif [ "$src_count" -gt 1 ]; then
   mapfile -t projects < <(find "/storage/emulated/0/Download/ESR_Project/firmware" -mindepth 1 -maxdepth 1 -type d -name 'ComponentTester-*' 2>/dev/null | sort)
   echo "Выберите папку исходников прошивки:"
-  for i in "${!projects[@]}"; do printf '  %d) %s\\n' "$((i+1))" "${projects[$i]}"; done
+  for i in "${!projects[@]}"; do printf '  %d) %s\n' "$((i+1))" "${projects[$i]}"; done
   read -r -p "Ваш выбор: " c
   if [[ "$c" =~ ^[0-9]+$ ]] && [ "$c" -ge 1 ] && [ "$c" -le "${#projects[@]}" ]; then BASE_DIR="${projects[$((c-1))]}"; fi
 fi
