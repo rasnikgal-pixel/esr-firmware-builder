@@ -35,8 +35,9 @@ run_avrdude() {
 
 pause() { read -r -p "Enter — вернуться в меню..."; }
 is_328p() {
+    # Fuse presets are verified for ATmega328P only.
     case "$AVR_PART:$MCU_NAME" in
-      m328p:*|*:atmega328p|*:atmega328) return 0 ;;
+      m328p:*|*:atmega328p) return 0 ;;
       *) return 1 ;;
     esac
 }
