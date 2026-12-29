@@ -144,13 +144,13 @@ write_preset() {
     local writeout readback rlf rhf ref
     writeout=$(run_avrdude -U "lfuse:w:0x$lf:m" -U "hfuse:w:0x$hf:m" -U "efuse:w:0x$ef:m" 2>&1)
     local write_rc=$?
-    printf '%s\\n' "$writeout"
+    printf '%s\n' "$writeout"
     if [ "$write_rc" -eq 0 ]; then
         echo -e "${GREEN}Команда записи завершилась. Проверяю фактические значения повторным чтением:${NC}"
         readback=$(run_avrdude -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h 2>&1)
         local read_rc=$?
-        printf '%s\\n' "$readback"
-        rlf=$(printf '%s\\n' "$readback" | sed -nE 's/.*lfuse.*0x([0-9A-Fa-f]{2}).*/\\1/p' | tail -n1)
+        printf '%s\n' "$readback"
+        rlf=$(printf '%s\n' "$readback" | sed -nE 's/.*lfuse.*0x([0-9A-Fa-f]{2}).*/\\1/p' | tail -n1)
         rhf=$(printf '%s\\n' "$readback" | sed -nE 's/.*hfuse.*0x([0-9A-Fa-f]{2}).*/\\1/p' | tail -n1)
         ref=$(printf '%s\\n' "$readback" | sed -nE 's/.*efuse.*0x([0-9A-Fa-f]{2}).*/\\1/p' | tail -n1)
         if [ "$read_rc" -eq 0 ] && [[ "${rlf,,}" == "${lf,,}" && "${rhf,,}" == "${hf,,}" && "${ref,,}" == "${ef,,}" ]]; then
