@@ -166,7 +166,8 @@ program_both() {
 read_flash() {
     local prog="$1"; local out="$2"
     [ -n "$USB_DEV" ] && [ "$prog" = "usbasp" ] || { echo "Чтение заблокировано: USBasp не доступен."; return 1; }
-    [[ "$out" = "$OUT_DIR/"* ]] || { echo "Файл резервной копии должен находиться в Download."; return 1; }
+    [[ "$(dirname -- "$out")" = "$OUT_DIR" && "$(basename -- "$out")" == *.hex ]] || { echo "Резервная копия должна быть файлом .hex непосредственно в Download."; return 1; }
+    [ ! -e "$out" ] || { echo "Запись заблокирована: файл резервной копии уже существует."; return 1; }
     echo -e "${YELLOW}Чтение Flash → $(basename "$out")${NC}"
     AVRDUDE_ARGS="-c $prog -p $AVR_PART -U flash:r:$out:i" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
     local rc=$?
