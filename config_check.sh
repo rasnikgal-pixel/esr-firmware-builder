@@ -4,9 +4,7 @@ source "$HOME/esr_project/project_context.sh"
 BASE_DIR=$(esr_project_dir) || exit 1
 CONFIG_FILE="$BASE_DIR/config.h"
 MAKEFILE="$BASE_DIR/Makefile"
-_MCU=$(grep -E "^MCU[[:space:]]*=" "$MAKEFILE" 2>/dev/null | head -n1 | sed "s/.*=[[:space:]]*//" | tr -d "\r")
-case "$_MCU" in atmega328|atmega328p|atmega328pb) CONFIG_328="$BASE_DIR/config_328.h" ;; atmega324p|atmega644|atmega644p|atmega1284|atmega1284p) CONFIG_328="$BASE_DIR/config_644.h" ;; atmega640|atmega1280|atmega2560) CONFIG_328="$BASE_DIR/config_1280.h" ;; *) CONFIG_328="/storage/emulated/0/Download/ESR_Project/firmware/ComponentTester-1.58/config_328.h" ;; esac
-MAKEFILE="$BASE_DIR/Makefile"
+CONFIG_328=$(esr_config_for_mcu "$BASE_DIR")
 
 ERRORS=0
 WARNINGS=0
