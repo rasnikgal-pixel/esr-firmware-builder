@@ -70,8 +70,16 @@ while true; do
         echo "0) Назад"
         read -p "Действие: " action
         case "$action" in
-          1) echo -e "${GREEN}Сборка...${NC}"; run_in_debian "make clean && make"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART_NAME=$(~/esr_project/generate_name.sh); if [ -s "$DL_DIR/ComponentTester.hex" ] && [ -s "$DL_DIR/ComponentTester.eep" ]; then cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/$SMART_NAME.hex" && cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/$SMART_NAME.eep" && echo -e "${GREEN}Готова пара: $SMART_NAME.hex + $SMART_NAME.eep${NC}"; else echo -e "${RED}Нет полной пары HEX/EEP — файлы не экспортированы${NC}"; fi; else echo -e "${RED}ОШИБКА СБОРКИ${NC}"; fi; read -p "Enter..." ;;
-          2) echo -e "${YELLOW}Быстрая сборка...${NC}"; proot-distro login debian -- bash -o pipefail -c "cd '$DL_DIR' && make clean && make 2>&1 | tail -n 20"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART=$(~/esr_project/generate_name.sh); if [ -s "$DL_DIR/ComponentTester.hex" ] && [ -s "$DL_DIR/ComponentTester.eep" ]; then cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/$SMART.hex" && cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/$SMART.eep" && echo -e "${GREEN}Готова пара: $SMART.hex + $SMART.eep${NC}"; else echo -e "${RED}Нет полной пары HEX/EEP — файлы не экспортированы${NC}"; fi; else echo -e "${RED}Ошибка сборки${NC}"; fi; read -p "Enter..." ;;
+          1) echo -e "${GREEN}Сборка...${NC}"; run_in_debian "make clean && make"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART_NAME=$(~/esr_project/generate_name.sh); if [ -s "$DL_DIR/ComponentTester.hex" ] && [ -s "$DL_DIR/ComponentTester.eep" ]; then cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/ComponentTester.hex" &&
+               cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/ComponentTester.eep" &&
+               cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/$SMART_NAME.hex" &&
+               cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/$SMART_NAME.eep" &&
+               echo -e "${GREEN}В Download сохранены ComponentTester.hex + ComponentTester.eep и именованная пара $SMART_NAME.${NC}"; else echo -e "${RED}Нет полной пары HEX/EEP — файлы не экспортированы${NC}"; fi; else echo -e "${RED}ОШИБКА СБОРКИ${NC}"; fi; read -p "Enter..." ;;
+          2) echo -e "${YELLOW}Быстрая сборка...${NC}"; proot-distro login debian -- bash -o pipefail -c "cd '$DL_DIR' && make clean && make 2>&1 | tail -n 20"; if [ $? -eq 0 ]; then ~/esr_project/size_check.sh; SMART=$(~/esr_project/generate_name.sh); if [ -s "$DL_DIR/ComponentTester.hex" ] && [ -s "$DL_DIR/ComponentTester.eep" ]; then cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/ComponentTester.hex" &&
+               cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/ComponentTester.eep" &&
+               cp "$DL_DIR/ComponentTester.hex" "$OUT_DIR/$SMART.hex" &&
+               cp "$DL_DIR/ComponentTester.eep" "$OUT_DIR/$SMART.eep" &&
+               echo -e "${GREEN}В Download сохранены ComponentTester.hex + ComponentTester.eep и именованная пара $SMART.${NC}"; else echo -e "${RED}Нет полной пары HEX/EEP — файлы не экспортированы${NC}"; fi; else echo -e "${RED}Ошибка сборки${NC}"; fi; read -p "Enter..." ;;
           3) mapfile -t dirs < <(find /storage/emulated/0/Download/ESR_Project/firmware -maxdepth 1 -type d -name "ComponentTester-*" | sort); echo "Папки прошивки:"; i=1; for d in "${dirs[@]}"; do echo "  $i) ${d##*/}"; i=$((i+1)); done; read -p "Номер: " n; if [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 1 ] && [ "$n" -le "${#dirs[@]}" ]; then echo "${dirs[$((n-1))]}" > ~/esr_project/active_dir.txt; echo "Выбрано: ${dirs[$((n-1))]}"; fi; read -p "Enter..." ;;
           4) ~/esr_project/check_sources.sh ;;
         esac ;;
