@@ -3,14 +3,9 @@ set -euo pipefail
 
 detect_lcd() {
   awk '
-    /^[[:space:]]*#if[[:space:]]+0([[:space:]]|$)/ { disabled++; next }
-    /^[[:space:]]*#endif/ { if (disabled > 0) disabled--; next }
-    disabled == 0 && /^[[:space:]]*#define[[:space:]]+LCD_[A-Z0-9]+([[:space:]]|$)/ {
-      name=$2
-      sub(/^#define[[:space:]]+/, "", name)
-      print name
-      exit
-    }
+    /^#if[[:space:]]+0/ { disabled++; next }
+    /^#endif/ { if (disabled > 0) disabled--; next }
+    disabled == 0 && /^#define[[:space:]]+LCD_[A-Z0-9]+/ { print $2; exit }
   ' "$1"
 }
 
