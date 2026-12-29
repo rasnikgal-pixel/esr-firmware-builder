@@ -27,6 +27,6 @@ jobs:
         shell: bash
         run: bash tests/test_display_detection.sh
       - name: Test bitmap encoder
-        run: node tests/test_bitmap_hex_editor.js
+        run: node tools/tests/test_bitmap_hex_editor.js
       - name: Test profile archive validation
         run: python3 tests/test_profile_archive_validate.py
