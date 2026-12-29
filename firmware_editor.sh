@@ -281,6 +281,37 @@ show_fw_map() {
     echo
     read -p "Enter..."
 }
+show_configuration_overview() {
+    clear
+    local mcu partno freq board display enabled disabled missing
+    mcu=$(grep -E "^[[:space:]]*MCU[[:space:]]*=" "$MAKEFILE" | head -1 | cut -d= -f2- | xargs)
+    partno=$(grep -E "^[[:space:]]*PARTNO[[:space:]]*=" "$MAKEFILE" | head -1 | cut -d= -f2- | xargs)
+    freq=$(get_freq | tr -d '\r')
+    board=$(get_board)
+    display=$(get_display)
+    enabled=$(grep -Ec '^[[:space:]]*#define[[:space:]]+(SW_|HW_|UI_|BAT_|LC_|FREQ_|POWER_|DATA_|SAVE_|FUNC_)' "$CONFIG_FILE" || true)
+    disabled=$(grep -Ec '^[[:space:]]*//[[:space:]]*#define[[:space:]]+(SW_|HW_|UI_|BAT_|LC_|FREQ_|POWER_|DATA_|SAVE_|FUNC_)' "$CONFIG_FILE" || true)
+    echo -e "${CYAN}=== ОБЗОР КОНФИГУРАЦИИ ТЕСТЕРА ===${NC}"
+    echo "Проект:       $BASE_DIR"
+    echo "Конфигурация: $CONFIG_FILE"
+    echo "MCU:          ${mcu:-не задан} (avrdude: ${partno:-не задан})"
+    echo "Частота:      ${freq:-не задан} МГц"
+    echo "Плата:        $board"
+    echo "Дисплей:      $display"
+    echo "Опции:        включено $enabled / выключено $disabled"
+    echo
+    echo "--- Включённые опции ---"
+    grep -E '^[[:space:]]*#define[[:space:]]+(SW_|HW_|UI_|BAT_|LC_|FREQ_|POWER_|DATA_|SAVE_|FUNC_)' "$CONFIG_FILE" |
+      sed -E 's/^[[:space:]]*#define[[:space:]]+//' | sort -u | sed 's/^/  + /'
+    echo
+    echo "--- Выключенные опции ---"
+    grep -E '^[[:space:]]*//[[:space:]]*#define[[:space:]]+(SW_|HW_|UI_|BAT_|LC_|FREQ_|POWER_|DATA_|SAVE_|FUNC_)' "$CONFIG_FILE" |
+      sed -E 's/^[[:space:]]*\/\/[[:space:]]*#define[[:space:]]+//' | sort -u | sed 's/^/  - /'
+    echo
+    echo "Примечание: это состояние макросов в выбранном MCU-файле."
+    read -p "Enter..."
+}
+
 show_fw_map_full() {
     clear
     echo -e "${CYAN}=== ПОЛНАЯ КАРТА ПРОШИВКИ ===${NC}"
@@ -330,8 +361,11 @@ while true; do
     echo -e "${YELLOW}   РЕДАКТОР ПРОШИВКИ ESR-ТЕСТЕРА        ${NC}"
     echo -e "${YELLOW}=========================================${NC}"
     echo -e "  Язык:    ${CYAN}$(get_lang)${NC}"
+    echo -e "  MCU:     ${CYAN}$(get_mcu)${NC}  (PARTNO: $(grep -E '^[[:space:]]*PARTNO[[:space:]]*=' "$MAKEFILE" | head -1 | cut -d= -f2- | xargs))"
     echo -e "  Частота: ${CYAN}$(get_freq) МГц${NC}"
     echo -e "  Дисплей: ${CYAN}$(get_display)${NC}"
+    echo -e "  Плата:   ${CYAN}$(get_board)${NC}"
+    echo -e "  Опции:   ${CYAN}$(grep -Ec '^[[:space:]]*#define[[:space:]]+(SW_|HW_|UI_|BAT_|LC_|FREQ_|POWER_|DATA_|SAVE_|FUNC_)' "$CONFIG_FILE" || true) включено${NC}"
     echo "========================================="
     echo "1) Язык интерфейса"
     echo "2) Частота кварца (Makefile)"
@@ -364,6 +398,7 @@ while true; do
     echo "29) Плата (Strip Grid / No Strip Grid) $(get_board)"
     echo "30) Карта прошивки (только включённые)"
     echo "31) Полная карта прошивки (все опции)"
+    echo "32) Обзор конфигурации (проект, MCU, плата, все опции)"
     echo "0) Назад"
     echo -n "Выберите действие (или номер с ? для справки): "
     read choice
@@ -497,6 +532,7 @@ while true; do
         29) set_board ;;
         30) show_fw_map ;;
         31) show_fw_map_full ;;
+        32) show_configuration_overview ;;
         26)
             clear
             echo "Массовое управление опциями:"
