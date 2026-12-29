@@ -125,28 +125,40 @@ program_flash() {
     local prog="$1"; local file="$2"
     echo -e "${YELLOW}Прошивка Flash: $(basename "$file")${NC}"
     AVRDUDE_ARGS="-c $prog -p $AVR_PART -U flash:w:$file:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
-    log "program_flash $file via $prog"
+    local rc=$?
+    log "program_flash $file via $prog (exit $rc)"
+    if [ "$rc" -eq 0 ]; then echo -e "${GREEN}✔ Flash записан${NC}"; else echo -e "${RED}✘ Ошибка записи Flash (код $rc)${NC}"; fi
+    return "$rc"
 }
 
 program_eeprom() {
     local prog="$1"; local file="$2"
     echo -e "${YELLOW}Прошивка EEPROM: $(basename "$file")${NC}"
     AVRDUDE_ARGS="-c $prog -p $AVR_PART -U eeprom:w:$file:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
-    log "program_eeprom $file via $prog"
+    local rc=$?
+    log "program_eeprom $file via $prog (exit $rc)"
+    if [ "$rc" -eq 0 ]; then echo -e "${GREEN}✔ EEPROM записана${NC}"; else echo -e "${RED}✘ Ошибка записи EEPROM (код $rc)${NC}"; fi
+    return "$rc"
 }
 
 program_both() {
     local prog="$1"; local hex="$2"; local eep="$3"
     echo -e "${YELLOW}Прошивка Flash + EEPROM${NC}"
     AVRDUDE_ARGS="-c $prog -p $AVR_PART -U flash:w:$hex:a -U eeprom:w:$eep:a" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
-    log "program_both $hex $eep via $prog"
+    local rc=$?
+    log "program_both $hex $eep via $prog (exit $rc)"
+    if [ "$rc" -eq 0 ]; then echo -e "${GREEN}✔ Flash + EEPROM записаны${NC}"; else echo -e "${RED}✘ Ошибка записи Flash/EEPROM (код $rc)${NC}"; fi
+    return "$rc"
 }
 
 read_flash() {
     local prog="$1"; local out="$2"
     echo -e "${YELLOW}Чтение Flash → $(basename "$out")${NC}"
     AVRDUDE_ARGS="-c $prog -p $AVR_PART -U flash:r:$out:i" termux-usb -e "$HOME/.local/bin/avrdude-termux" "$USB_DEV"
-    log "read_flash $out via $prog"
+    local rc=$?
+    log "read_flash $out via $prog (exit $rc)"
+    if [ "$rc" -eq 0 ]; then echo -e "${GREEN}✔ Flash прочитана${NC}"; else echo -e "${RED}✘ Ошибка чтения Flash (код $rc)${NC}"; fi
+    return "$rc"
 }
 
 check_fuses() {
