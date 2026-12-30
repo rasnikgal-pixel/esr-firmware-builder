@@ -3,12 +3,23 @@ set -e
 source "$HOME/esr_project/project_context.sh"
 BASE_DIR=$(esr_project_dir) || exit 1
 PROF_DIR="$HOME/esr_project/profiles"
+shopt -s nullglob
+archives=("$PROF_DIR"/*.tar.gz)
+if [ ${#archives[@]} -eq 0 ]; then
+  echo "Сохранённых профилей пока нет."
+  exit 1
+fi
 echo "Доступные профили:"
-find "$PROF_DIR" -maxdepth 1 -type f -name '*.tar.gz' -printf '  %f\n' 2>/dev/null | sed 's/\.tar\.gz$//' || true
-read -r -p "Имя профиля: " name
-[[ "$name" =~ ^[A-Za-z0-9_-]{1,48}$ ]] || { echo "Некорректное имя."; exit 1; }
-archive="$PROF_DIR/$name.tar.gz"
-[ -f "$archive" ] || { echo "Профиль не найден: $name"; exit 1; }
+for i in "${!archives[@]}"; do
+  printf "  %d) %s\n" "$((i + 1))" "$(basename "${archives[$i]}" .tar.gz)"
+done
+echo "  0) Отмена"
+read -r -p "Выберите номер профиля: " choice
+[[ "$choice" =~ ^[0-9]+$ ]] || { echo "Введите номер из списка."; exit 1; }
+[ "$choice" -ne 0 ] || { echo "Загрузка отменена."; exit 0; }
+[ "$choice" -ge 1 ] && [ "$choice" -le "${#archives[@]}" ] || { echo "Неверный номер профиля."; exit 1; }
+archive="${archives[$((choice - 1))]}"
+name=$(basename "$archive" .tar.gz)
 backup="$HOME/esr_project/backups/pre_profile_load_$(date +%Y%m%d_%H%M%S)"
 mkdir -p "$backup"
 # Собираем только существующие файлы проекта; архив должен быть непустым
